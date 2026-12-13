@@ -77,6 +77,8 @@ async function sample(prompt,opts){
   }
 }
 
-const caps={tts:makeTTS(),dictation:makeDictation(),sample};
-window.claude={use:name=>new Promise(res=>setTimeout(()=>res(caps[name]||null),0))};
+// The AI tutor exists only where the site has its /api/ask server (e.g. Vercel). A GET there answers 405.
+const aiReady=fetch("/api/ask",{method:"GET"}).then(r=>r.status===405).catch(()=>false);
+const caps={tts:makeTTS(),dictation:makeDictation()};
+window.claude={use:name=>name==="sample"?aiReady.then(ok=>ok?sample:null):new Promise(res=>setTimeout(()=>res(caps[name]||null),0))};
 })();

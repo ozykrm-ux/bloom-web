@@ -395,7 +395,7 @@ async function ask(prompt,tier){
   if(sample.json)return await sample.json(prompt,{modelTier:tier||"default",cache:false});
   const o=await sample(prompt,{modelTier:tier||"default",cache:false});return JSON.parse(o.text.slice(o.text.indexOf("{"),o.text.lastIndexOf("}")+1));
 }
-const aiErr=e=>e&&e.code==="rate_limited"?"Too many requests. Wait a minute and try again.":e&&e.code==="not_granted"?"AI help is turned off here.":e&&e.code==="none"?"AI help isn't available right now. Try again later.":"That didn't work this time. Try again.";
+const aiErr=e=>e&&e.code==="rate_limited"?"Too many requests. Wait a minute and try again.":e&&e.code==="not_granted"?"AI help is turned off here.":e&&e.code==="none"?"The AI tutor isn't switched on for this site yet.":"That didn't work this time. Try again.";
 function addNotes(list,src){(list||[]).forEach(m=>{if(m&&m.wrong&&m.right)S.notes.unshift({w:String(m.wrong),r:String(m.right),why:String(m.why||m.why_ar||""),src,t:Date.now()})});S.notes=S.notes.slice(0,300);save()}
 
 /* ---------- 3D world ---------- */
