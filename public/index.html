@@ -372,30 +372,34 @@ const micStop=()=>{micStopping=true;dict.stop().catch(()=>{}).then(()=>{micStopp
 const micCall=(f,a)=>{try{f&&f(a)}catch(e){}};
 function micReset(){if(micOn){micOn.classList.remove("on");micOn.lastChild.textContent=micOn.dataset.lab||" Speak"}micOn=null}
 function wireMic(){if(micWired||!dict)return;micWired=true;
-  dict.onPartial(({text})=>{if(micOn)micCall(micCb.onPartial,text)});
-  dict.onFinal(({text})=>micCall(micCb.onFinal,text));
+  dict.onPartial(({text})=>{if(micOn){if(text)micCb._got=true;micCall(micCb.onPartial,text)}});
+  dict.onFinal(({text})=>{if(text)micCb._got=true;micCall(micCb.onFinal,text)});
   dict.onState(({state,reason})=>{if(state!=="idle")return;micStopping=false;
-    if(micOn){const end=micCb.onEnd;micReset();micCall(end)}
+    if(micOn){const cb=micCb,end=cb.onEnd;micReset();micCall(end);
+      if(!cb._got&&reason!=="hidden")toast(reason==="not_granted"?"The browser blocked the microphone. Click the 🔒 next to the address, allow the Microphone, then press Speak again.":
+        reason==="error"?"I can't reach your microphone. Check it's plugged in and chosen in your computer's sound settings, then try again.":
+        "I didn't hear any words. Speak a little louder and closer to the mic, then press Stop when you finish.")}
+    autoRecStop(true);
     if(reason==="hidden")toast("The mic stopped because the page was hidden. Press Speak again.")});}
 function bindMic(btn,cb){
   if(!btn)return;if(dict)btn.classList.remove("hide");
   btn.dataset.lab=btn.lastChild.textContent;
   btn.onclick=()=>{
-    if(!dict){toast("The mic is not available here. Type instead.");return}
+    if(!dict){toast("This browser can't turn your voice into words. Open Bloom in Chrome or Edge on a computer, or Safari on iPhone. You can still type.");return}
     if(micOn===btn){micStop();return}
     if(micOn||micStopping){if(micOn){micStop()}toast("I stopped the other mic. Press this one again to speak.");return}
-    stopSpeak();wireMic();micCall(cb.onStart);const p=dict.start();micCb=cb;micOn=btn;btn.classList.add("on");btn.lastChild.textContent=" Stop";
-    p.catch(e=>{if(micOn===btn)micReset();const c=e&&e.code;
-      toast(c==="not_granted"?"The mic permission is off. You can type instead.":c==="dismissed"?"You closed the mic request. Press Speak to try again.":c==="busy"?"The mic is still finishing. Wait a second, then press again.":"The mic didn't start. Try again.")});
+    stopSpeak();wireMic();micCall(cb.onStart);const p=dict.start();micCb=Object.assign({},cb,{_got:false});micOn=btn;btn.classList.add("on");btn.lastChild.textContent=" Stop";
+    p.catch(e=>{if(micOn===btn)micReset();autoRecStop(true);micCall(cb.onFail);const c=e&&e.code;
+      toast(c==="not_granted"?"The browser blocked the microphone. Click the 🔒 next to the address, allow the Microphone, then press Speak again.":c==="dismissed"?"You closed the mic request. Press Speak to try again.":c==="busy"?"The mic is still finishing. Wait a second, then press again.":c==="no_mic"?"No microphone found. Plug one in (or pick it in your sound settings), then try again.":"The mic didn't start. Try again.")});
   };
 }
-const micBtn=id=>`<button class="mic${dict?"":" hide"}" id="${id}">${MIC}<span> Speak</span></button>`;
+const micBtn=id=>`<button class="mic" id="${id}">${MIC}<span> Speak</span></button>`;
 /* free fallback: the LanguageTool grammar checker (no AI) */
 async function ltReview(text){if(!window.BloomLT)throw{code:"none"};
   const r=await BloomLT.check(text),n=r.mistakes.length,w=Math.max(1,text.split(/\s+/).length);
   return {score:Math.max(3,Math.round(10-n*20/w)),good:n?"Grammar checker: here is what to fix. (Free mode: the checker finds grammar and spelling, not style.)":"The grammar checker found no mistakes. Well done!",
     mistakes:r.mistakes.slice(0,8),corrected:r.corrected,better:r.corrected,chunks:[],think:"Say your corrected answer out loud twice, slowly.",phrases:[],next:"Read your corrected lines out loud, then try the scene again."}}
-window.__bloomTest={ask:(...a)=>ask(...a),ltReview:t=>ltReview(t)};
+window.__bloomTest={ask:(...a)=>ask(...a),ltReview:t=>ltReview(t),lesson:(...a)=>lesson(...a),V:()=>V};
 const FREE_Q=["Tell me more, darling!","Why do you think so?","And what happened next?","How did that make you feel?","What would you do differently?","Can you give me an example?"];
 async function ask(prompt,tier,fb){
   if(fb){try{return await ask(prompt,tier)}catch(e){try{return await fb()}catch(e2){throw e}}}
@@ -901,7 +905,7 @@ setInterval(()=>{if(document.body.classList.contains("intro")||$("panel").classL
 /* ---------- panel ---------- */
 let backFn=null;
 function panel(title,html,back){$("ptitle").textContent=title;$("pbody").innerHTML=html;$("pbody").scrollTop=0;$("panel").classList.add("open");backFn=back||null;$("backBtn").classList.toggle("hide",!back)}
-function closePanel(){$("panel").classList.remove("open");if(micOn&&dict){micCb={};micReset();micStop()}stopSpeak();clearInterval(tmr);tmr=null;dockDraw()}
+function closePanel(){$("panel").classList.remove("open");autoRecStop(true);if(micOn&&dict){micCb={};micReset();micStop()}stopSpeak();clearInterval(tmr);tmr=null;dockDraw()}
 $("backBtn").onclick=()=>{stopSpeak();backFn?backFn():closePanel()};
 $("closeBtn").onclick=closePanel;
 $("panel").onclick=e=>{if(e.target.id==="panel")closePanel()};
@@ -1152,6 +1156,18 @@ async function toggleRecord(key,btn,after){
   let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){btn.disabled=true;btn.textContent="🎙 Recording not allowed here";toast("This window doesn't allow voice recording. Speak still checks your words.");return}
   stopSpeak();const chunks=[],mr=new MediaRecorder(stream);recState={mr,key};btn.classList.add("rec");btn.textContent="⏹ Stop recording";
   mr.ondataavailable=e=>chunks.push(e.data);mr.onstop=()=>{stream.getTracks().forEach(t=>t.stop());if(myRec[key])URL.revokeObjectURL(myRec[key]);myRec[key]=URL.createObjectURL(new Blob(chunks,{type:mr.mimeType||"audio/webm"}));btn.classList.remove("rec");btn.textContent="⏺ Record again";after&&after()};mr.start()}
+/* Speak also records your voice (computers; phones can't share the mic), so one button does everything */
+const canAutoRec=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder)&&!/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+let autoRec=null;
+function autoRecStart(key){autoRecStop(true);if(!canAutoRec)return;const me={key,chunks:[],dead:false,discard:false};autoRec=me;
+  navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{if(me.dead){stream.getTracks().forEach(t=>t.stop());return}
+    let mr;try{mr=new MediaRecorder(stream)}catch(e){stream.getTracks().forEach(t=>t.stop());return}me.mr=mr;
+    mr.ondataavailable=e=>{if(e.data&&e.data.size)me.chunks.push(e.data)};
+    me.done=new Promise(res=>{mr.onstop=()=>{stream.getTracks().forEach(t=>t.stop());
+      if(!me.discard&&me.chunks.length){if(myRec[key])URL.revokeObjectURL(myRec[key]);myRec[key]=URL.createObjectURL(new Blob(me.chunks,{type:mr.mimeType||"audio/webm"}));res(true)}else res(false)}});
+    mr.start()}).catch(()=>{me.dead=true})}
+function autoRecStop(discard){const me=autoRec;if(!me)return Promise.resolve(false);autoRec=null;me.dead=true;me.discard=!!discard;
+  if(me.mr&&me.mr.state!=="inactive"){try{me.mr.stop()}catch(e){return Promise.resolve(false)}return me.done}return Promise.resolve(false)}
 VIEW.shadow=v=>{const st=shStore(v);if(st.pos){pi=Math.min(st.pos[0],v.script.length-1);si=st.pos[1]}
   const seg=`<div class="seg" role="group"><button data-m="line" aria-pressed="${shMode==="line"}">Sentence studio</button><button data-m="full" aria-pressed="${shMode==="full"}">Whole talk</button></div>`;
   if(shMode==="line")return say("Welcome to the studio, darling. <b>Listen</b> to the original, <b>say it</b> yourself, then fix your attempt on the desk and <b>compare</b>. Try as many times as you like: I save every try.")+seg+`<div id="studio"></div>`;
@@ -1165,8 +1181,8 @@ function drawLine(v){const st=shStore(v),ss=splitS(v.script[pi]);si=Math.max(0,M
   <div class="studio">
    <div class="deck"><h4>🎧 1 · The original voice<span class="st" id="ost">Ready</span></h4><p class="refline" id="line">${esc(line)}</p>${playerHTML("oplay")}</div>
    <div class="deck"><h4>🎙 2 · Your voice<span class="st" id="yst">${myRec[v.id+key]?"Recorded":"Ready"}</span></h4>
-     <div class="ctrls">${micBtn("shMic")}<button id="recBtn">⏺ Record my voice</button><button id="myPlay" ${myRec[v.id+key]?"":"disabled"}>▶ Play my recording</button></div>
-     <p class="heard" id="heard">${dict?"Press Speak and say the sentence. I'll write what I hear on the desk below.":"No mic here? Type your attempt on the desk below."}</p></div>
+     <div class="ctrls">${micBtn("shMic").replace("<span> Speak</span>","<span> Say it</span>")}<button id="recBtn" class="${dict&&canAutoRec?"hide":""}">⏺ Record my voice</button><button id="myPlay" ${myRec[v.id+key]?"":"disabled"}>▶ Play my recording</button></div>
+     <p class="heard" id="heard">${dict?`Press <b>Say it</b>, say the sentence, then press <b>Stop</b>. ${canAutoRec?"I record your voice, ":""}write what I heard on the desk and score you right away.`:"This browser can't hear words. Open Bloom in Chrome or Edge, or type your attempt on the desk below."}</p></div>
    <div class="deck desk"><h4>✍️ 3 · Correction desk<span class="st">${a.tries.length} ${a.tries.length===1?"try":"tries"}</span></h4>
      <label class="muted" for="att">Your attempt. Fix anything the mic heard wrong, or rewrite it from memory, then check.</label>
      <textarea id="att" spellcheck="false" placeholder="What you said…">${esc(a.text||"")}</textarea>
@@ -1176,7 +1192,7 @@ function drawLine(v){const st=shStore(v),ss=splitS(v.script[pi]);si=Math.max(0,M
   <div class="row"><button class="btn ghost" id="sPrev" ${si||pi?"":"disabled"}>← Previous</button><span class="muted">${Object.values(st.att).filter(x=>x.best>=60).length} sentences mastered</span><button class="btn" id="sNext">Next sentence →</button></div>`;
   if(st.hide)$("line").style.filter="blur(7px)";
   bindPlayer("oplay",()=>line,$("ost"));
-  const go=(np,ns)=>{stopSpeak();if(recState){recState.mr.stop();recState=null}if(micOn&&dict){micCb={};micReset();micStop()}pi=np;si=ns;drawLine(v);$("studio").scrollIntoView({block:"start",behavior:"smooth"})};
+  const go=(np,ns)=>{stopSpeak();if(recState){recState.mr.stop();recState=null}autoRecStop(true);if(micOn&&dict){micCb={};micReset();micStop()}pi=np;si=ns;drawLine(v);$("studio").scrollIntoView({block:"start",behavior:"smooth"})};
   $("pPrev").onclick=()=>go(pi-1,0);$("pNext").onclick=()=>go(pi+1,0);
   document.querySelectorAll(".sdots button").forEach(b=>b.onclick=()=>go(pi,+b.dataset.s));
   $("sPrev").onclick=()=>{if(si>0)go(pi,si-1);else if(pi>0)go(pi-1,splitS(v.script[pi-1]).length-1)};
@@ -1198,11 +1214,15 @@ function drawLine(v){const st=shStore(v),ss=splitS(v.script[pi]);si=Math.max(0,M
     $("again").onclick=()=>{ta.value="";a.text="";save();const m=$("shMic");if(m&&!m.classList.contains("hide"))m.focus();else ta.focus();$("studio").scrollIntoView({behavior:"smooth"})};
     $("cmpBox").scrollIntoView({block:"nearest",behavior:"smooth"})};
   $("chk").onclick=check;ta.onkeydown=e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();check()}};
-  let heard="";
-  bindMic($("shMic"),{onStart:()=>{heard=""},onPartial:t=>{$("heard").textContent=(heard+" "+t).trim();$("yst").textContent="Listening…";$("yst").className="st rec"},
-    onFinal:t=>{heard=(heard+" "+t).trim();ta.value=heard;a.text=heard;st.att[key]=a;save()},
-    onEnd:()=>{$("yst").textContent="Ready";$("yst").className="st";if(heard){$("heard").textContent="I wrote what I heard on the desk. Fix it if I misheard, then compare.";check();heard=""}}});
-  const rk=v.id+key;$("recBtn").onclick=()=>toggleRecord(rk,$("recBtn"),()=>{$("myPlay").disabled=false;$("yst").textContent="Recorded"});
+  let heard="";const rk=v.id+key;
+  bindMic($("shMic"),{onStart:()=>{heard="";autoRecStart(rk);$("yst").textContent=canAutoRec?"● Recording":"● Listening";$("yst").className="st rec";$("heard").textContent="I'm listening… say the sentence, then press Stop."},
+    onPartial:t=>{$("heard").textContent="🎙 "+(heard+" "+t).trim()},
+    onFinal:t=>{heard=(heard+" "+t).trim();$("heard").textContent="🎙 "+heard;ta.value=heard;a.text=heard;st.att[key]=a;save()},
+    onFail:()=>{$("yst").textContent="Ready";$("yst").className="st"},
+    onEnd:()=>{$("yst").textContent="Ready";$("yst").className="st";
+      autoRecStop(!heard).then(ok=>{if(ok&&$("myPlay")&&document.body.contains($("myPlay"))){$("myPlay").disabled=false;$("yst").textContent="Recorded";$("myPlay").classList.add("pri")}});
+      if(heard){$("heard").textContent="✓ Scored below. Fix any word I misheard on the desk and press Compare again."+(canAutoRec?" Press ▶ Play my recording to hear yourself.":"");check();heard=""}
+      else $("heard").textContent="I didn't catch any words. Press Say it and try again, a little louder."}});$("recBtn").onclick=()=>toggleRecord(rk,$("recBtn"),()=>{$("myPlay").disabled=false;$("yst").textContent="Recorded"});
   $("myPlay").onclick=()=>{if(myRec[rk])playRec(myRec[rk])};
 }
 function drawTalk(v){const st=shStore(v);st.talk=st.talk||{text:"",tries:[]};let from=0,playing=false;
@@ -1210,7 +1230,7 @@ function drawTalk(v){const st=shStore(v);st.talk=st.talk||{text:"",tries:[]};let
      <div class="ctrls" id="tctl"><button class="pri" id="tPlay">▶ Play</button><button id="tPause" disabled>⏸ Pause</button><button id="tStop" disabled>■ Stop</button>
      <span class="speed" role="group" aria-label="Speed"><button data-r="0.9" aria-pressed="true">Normal</button><button data-r="0.72" aria-pressed="false">🐢 Slow</button></span></div>
      <div class="full" id="full" style="margin-top:12px;max-height:46vh;overflow:auto">${v.script.map((p,i)=>`<p id="fp${i}" data-i="${i}" tabindex="0">${esc(p)}</p>`).join("")}</div></div>
-   <div class="deck"><h4>🎙 2 · My turn</h4><div class="ctrls">${micBtn("fMic").replace("<span> Speak</span>","<span> My turn</span>")}<button id="tRec">⏺ Record my voice</button><button id="tMy" ${myRec[v.id+"talk"]?"":"disabled"}>▶ Play my recording</button></div><p class="heard" id="theard"></p></div>
+   <div class="deck"><h4>🎙 2 · My turn</h4><div class="ctrls">${micBtn("fMic").replace("<span> Speak</span>","<span> My turn</span>")}<button id="tRec">⏺ Record my voice</button><button id="tMy" ${myRec[v.id+"talk"]?"":"disabled"}>▶ Play my recording</button></div><p class="heard" id="theard">${dict?"Press <b>My turn</b>, say the whole talk, then press <b>Stop</b>: I write it, record it and compare it for you.":"This browser can't hear words. Open Bloom in Chrome or Edge, or type below."}</p></div>
    <div class="deck desk"><h4>✍️ 3 · Correction desk</h4><label class="muted" for="tatt">Everything you said appears here. Fix any word the mic got wrong, then compare.</label><textarea id="tatt" style="min-height:220px">${esc(st.talk.text)}</textarea>
      <div class="row" style="margin-top:10px"><button class="btn ghost" id="tclr">Clear</button><button class="btn" id="tchk">Compare the whole talk</button></div></div>
    <div class="deck"><h4>⚖️ 4 · Compare</h4><div id="tres"><p class="muted" style="margin:0">${st.talk.tries.length?"Your tries: "+st.talk.tries.map(t=>t+"%").join(" · "):"Your comparison appears here."}</p></div></div></div>`;
@@ -1232,7 +1252,12 @@ function drawTalk(v){const st=shStore(v);st.talk=st.talk||{text:"",tries:[]};let
     $("tres").innerHTML=`<div class="row" style="margin:0 0 8px"><span class="score">${r.pct}%</span><span class="muted" style="flex:1">${r.pct>=70?"You can really say her talk now!":"Do it again tomorrow: every time it gets smoother."} The paragraphs above now show green (said) and pink (missed) words.</span></div>
       <div class="tries">${st.talk.tries.map((t,i)=>`<span class="${t>=70?"good":""}">Try ${i+1}: ${t}%</span>`).join("")}</div>`;
     if(r.pct>=50){S.ans[v.id+"full"]=Math.max(r.pct,S.ans[v.id+"full"]||0);mark(v,"shadow",5,$("tres"))}};
-  let heard="";bindMic($("fMic"),{onPartial:t=>{$("theard").textContent="…"+(heard+" "+t).trim().split(" ").slice(-12).join(" ")},onFinal:t=>{heard=(heard+" "+t).trim();ta.value=(st.talk.text?st.talk.text+" ":"")+t;st.talk.text=ta.value;save()},onEnd:()=>{heard="";$("theard").textContent="Done. Fix the text if needed, then compare."}});
+  let heard="";if(dict&&canAutoRec)$("tRec").classList.add("hide");
+  bindMic($("fMic"),{onStart:()=>{heard="";autoRecStart(v.id+"talk");runSafe.cur=null;playing=false;mark1(-1);sync();$("theard").textContent=(canAutoRec?"● Recording. ":"● Listening. ")+"Say the talk, then press Stop."},
+    onPartial:t=>{$("theard").textContent="🎙 …"+(heard+" "+t).trim().split(" ").slice(-12).join(" ")},onFinal:t=>{heard=(heard+" "+t).trim();ta.value=(st.talk.text?st.talk.text+" ":"")+t;st.talk.text=ta.value;save()},
+    onEnd:()=>{const got=heard;heard="";autoRecStop(!got).then(ok=>{if(ok&&$("tMy"))$("tMy").disabled=false});
+      if(got){$("theard").textContent="✓ Compared below. Fix any word I misheard and compare again."+(canAutoRec?" ▶ Play my recording to hear yourself.":"");$("tchk").click()}
+      else $("theard").textContent="I didn't catch any words. Press My turn and try again."}});
   $("tRec").onclick=()=>toggleRecord(v.id+"talk",$("tRec"),()=>{$("tMy").disabled=false});$("tMy").onclick=()=>{if(myRec[v.id+"talk"])playRec(myRec[v.id+"talk"])};
   sync()}
 function count(v){S.ans[v.id+"sh"]=(S.ans[v.id+"sh"]||0)+1;save();if(S.ans[v.id+"sh"]>=8)mark(v,"shadow",3)}
