@@ -390,12 +390,20 @@ function bindMic(btn,cb){
   };
 }
 const micBtn=id=>`<button class="mic${dict?"":" hide"}" id="${id}">${MIC}<span> Speak</span></button>`;
-async function ask(prompt,tier){
+/* free fallback: the LanguageTool grammar checker (no AI) */
+async function ltReview(text){if(!window.BloomLT)throw{code:"none"};
+  const r=await BloomLT.check(text),n=r.mistakes.length,w=Math.max(1,text.split(/\s+/).length);
+  return {score:Math.max(3,Math.round(10-n*20/w)),good:n?"Grammar checker: here is what to fix. (Free mode: the checker finds grammar and spelling, not style.)":"The grammar checker found no mistakes. Well done!",
+    mistakes:r.mistakes.slice(0,8),corrected:r.corrected,better:r.corrected,chunks:[],think:"Say your corrected answer out loud twice, slowly.",phrases:[],next:"Read your corrected lines out loud, then try the scene again."}}
+window.__bloomTest={ask:(...a)=>ask(...a),ltReview:t=>ltReview(t)};
+const FREE_Q=["Tell me more, darling!","Why do you think so?","And what happened next?","How did that make you feel?","What would you do differently?","Can you give me an example?"];
+async function ask(prompt,tier,fb){
+  if(fb){try{return await ask(prompt,tier)}catch(e){try{return await fb()}catch(e2){throw e}}}
   if(!sample)throw{code:"none"};
   if(sample.json)return await sample.json(prompt,{modelTier:tier||"default",cache:false});
   const o=await sample(prompt,{modelTier:tier||"default",cache:false});return JSON.parse(o.text.slice(o.text.indexOf("{"),o.text.lastIndexOf("}")+1));
 }
-const aiErr=e=>e&&e.code==="rate_limited"?"Too many requests. Wait a minute and try again.":e&&e.code==="not_granted"?"AI help is turned off here.":e&&e.code==="none"?"The AI tutor isn't switched on for this site yet.":"That didn't work this time. Try again.";
+const aiErr=e=>e&&e.code==="rate_limited"?"Too many requests. Wait a minute and try again.":e&&e.code==="not_granted"?"AI help is turned off here.":e&&e.code==="none"?"Valentina's free AI needs Chrome or Edge on a computer (it runs on your device). Corrections still work with the free grammar checker.":"That didn't work this time. Try again.";
 function addNotes(list,src){(list||[]).forEach(m=>{if(m&&m.wrong&&m.right)S.notes.unshift({w:String(m.wrong),r:String(m.right),why:String(m.why||m.why_ar||""),src,t:Date.now()})});S.notes=S.notes.slice(0,300);save()}
 
 /* ---------- 3D world ---------- */
@@ -1279,7 +1287,7 @@ Her answer (maybe from speech-to-text: ignore missing punctuation and capitals, 
 """${s}"""
 Find every grammar, vocabulary, word-choice and word-order mistake, and anything that sounds translated from Arabic. Be honest: never praise a wrong sentence.
 JSON only: {"score":0-10,"good":"one honest simple sentence about what she did well","mistakes":[{"wrong":"exact part","right":"correct version","why":"short simple reason, name the rule"}],"corrected":"her whole answer corrected, same ideas","better":"a more natural version at B1 level, max 60 words","chunks":["2-4 useful phrases from the better version"],"think":"one simple tip for thinking in English, based on her mistakes"}`;
-    try{const r=await ask(prompt,"default");addNotes(r.mistakes,(v.lab||"Lesson "+v.n)+" · Speak");
+    try{const r=await ask(prompt,"default",()=>ltReview(s));addNotes(r.mistakes,(v.lab||"Lesson "+v.n)+" · Speak");
       fb.innerHTML=`<div class="fb ${(r.mistakes||[]).length?"":"good"}"><b>${Number(r.score)||0}/10</b><p style="margin:4px 0">${esc(r.good)}</p>
        ${(r.mistakes||[]).map(m=>`<div class="mist"><s>${esc(m.wrong)}</s> → <ins>${esc(m.right)}</ins><div class="muted">${esc(m.why)}</div></div>`).join("")}
        ${(r.mistakes||[]).length?`<p style="margin:12px 0 0"><b>Your answer, corrected:</b></p><p style="margin:0">${esc(r.corrected)}</p>`:""}
@@ -1308,7 +1316,7 @@ Check only her LAST message. If it has a real mistake (grammar, wrong word, Arab
 Conversation:
 ${transcript()}
 JSON only: {"reply":"your line","fix":null or {"wrong":"exact part","right":"correction","why":"short simple reason"}}`;
-    try{const r=await ask(prompt,"quick");if(r.fix&&r.fix.wrong){log[log.length-1].fix=r.fix;addNotes([r.fix],src)}log.push({r:"ai",t:String(r.reply||"")});S.ans[key]=log.slice(-30);save();draw();if($("chat"))speak(String(r.reply||""),.92);
+    try{const r=await ask(prompt,"quick",async()=>{const q=await ltReview(t);return {reply:FREE_Q[Math.floor(Math.random()*FREE_Q.length)],fix:q.mistakes[0]||null}});if(r.fix&&r.fix.wrong){log[log.length-1].fix=r.fix;addNotes([r.fix],src)}log.push({r:"ai",t:String(r.reply||"")});S.ans[key]=log.slice(-30);save();draw();if($("chat"))speak(String(r.reply||""),.92);
       if(log.filter(m=>m.r==="me").length===3)onDone&&onDone()}
     catch(e){log.pop();ta.value=t;base=t;draw();toast(aiErr(e))}
     busy=false;$("cSend").disabled=false;$("chat").lastElementChild?.scrollIntoView({block:"nearest"})};
@@ -1319,7 +1327,7 @@ JSON only: {"reply":"your line","fix":null or {"wrong":"exact part","right":"cor
 ${transcript()}
 JSON only: {"score":0-10,"good":"honest simple sentence about what went well","mistakes":[{"wrong":"...","right":"...","why":"short simple reason"}],"phrases":["3 natural phrases she could use in this scene"],"next":"one concrete thing to practise next time"}
 Max 5 mistakes, the most important, no repeats.`;
-    try{const r=await ask(prompt,"default");addNotes(r.mistakes,src);
+    try{const r=await ask(prompt,"default",()=>ltReview(log.filter(m=>m.r==="me").map(m=>m.t).join("\n")));addNotes(r.mistakes,src);
       $("cfb").innerHTML=`<div class="fb"><b>Scene score: ${Number(r.score)||0}/10</b><p style="margin:4px 0">${esc(r.good)}</p>${(r.mistakes||[]).map(m=>`<div class="mist"><s>${esc(m.wrong)}</s> → <ins>${esc(m.right)}</ins><div class="muted">${esc(m.why)}</div></div>`).join("")}
        <p style="margin:12px 0 0"><b>Phrases for this scene:</b></p>${(r.phrases||[]).map(p=>`<span class="pill">${esc(p)}</span>`).join("")}<p style="margin:12px 0 0">${esc(r.next)}</p></div>
        <div class="row"><button class="btn ghost" id="cNew">Start the scene again</button></div>`;
