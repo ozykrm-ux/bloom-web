@@ -31,6 +31,7 @@ function makeTTS(){
 }
 
 /* ---------- microphone (speech to text) ---------- */
+const MOBILE=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 function makeDictation(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;
   let rec=null,want=false,stopWait=[],H={p:[],f:[],s:[]},denied=false;
@@ -40,18 +41,19 @@ function makeDictation(){
     if(rec)return Promise.reject({code:"busy"});
     return new Promise((resolve,reject)=>{
       const r=new SR();rec=r;want=true;let started=false,reason="stopped";
-      r.lang="en-US";r.continuous=true;r.interimResults=true;
+      // phones repeat words in continuous mode, so there each phrase is its own short session (restarted below)
+      r.lang="en-US";r.continuous=!MOBILE;r.interimResults=true;let lastFinal="";
       r.onstart=()=>{started=true;fire("s",{state:"listening"});resolve()};
       r.onresult=e=>{let part="";for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript.trim();
-        if(e.results[i].isFinal){if(t)fire("f",{text:t})}else part+=(part?" ":"")+t}
+        if(e.results[i].isFinal){let x=t;if(MOBILE&&lastFinal&&x.toLowerCase().startsWith(lastFinal.toLowerCase()))x=x.slice(lastFinal.length).trim();lastFinal=t;if(x)fire("f",{text:x})}else part+=(part?" ":"")+t}
         if(part)fire("p",{text:part})};
       r.onerror=e=>{const c=e.error;
         if(c==="not-allowed"||c==="service-not-allowed"){denied=c==="not-allowed";reason="not_granted";if(!started)reject({code:"not_granted"})}
         else if(c==="no-speech"||c==="aborted"){reason=c==="aborted"?"stopped":"no_speech"}
-        else{reason="error";if(!started)reject({code:"other",message:c})}};
+        else{reason="error";if(!started)reject({code:c==="audio-capture"?"no_mic":"other",message:c})}};
       r.onend=()=>{
         // Chrome ends a session after a pause; keep listening until the learner presses Stop
-        if(want&&started&&reason!=="not_granted"&&reason!=="error"){try{r.start();return}catch(e){}}
+        if(want&&started&&reason!=="not_granted"&&reason!=="error"){lastFinal="";reason="stopped";try{r.start();return}catch(e){}}
         rec=null;want=false;fire("s",{state:"idle",reason});const w=stopWait;stopWait=[];w.forEach(f=>f())};
       try{r.start()}catch(e){rec=null;reject({code:"other",message:String(e)})}
     })}
