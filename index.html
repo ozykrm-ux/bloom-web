@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bloom · Walk into English</title>
+<meta name="claude:search" content="A personal 3D study world for learning English through videos about feminine energy, walking and etiquette. You walk through a pink strawberry village to each place, with Valentina's voice guiding you, and every video becomes a full lesson: notes, sentence-by-sentence reading with grammar, shadowing of the whole script, a check, body practice, speaking and role-play with AI corrections. Like a cute 3D learning game or a language app with a world map.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Nunito:wght@400;600;700;800&family=Baloo+Bhaijaan+2:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6efe4,#140f22);--paper:light-dark(#fffaf1,#211a33);--paper2:light-dark(#f8efdf,#2a2140);--ink:light-dark(#3a1a2a,#fff0f5);--mute:light-dark(#7a6688,#bfb0d6);
+--berry:#d8487a;--deep:light-dark(#8e2f63,#ff9cc4);--gold:#e8b75a;--gold2:light-dark(#b98526,#f3cd7d);--mint:light-dark(#dff5ea,#1d3b33);--mintink:light-dark(#1f7556,#8fe3c0);
+--cream:light-dark(#f7eddc,#2c2343);--line:light-dark(#e6d3b8,#43375f);--lilac:light-dark(#efe6fb,#2f2550);--bad:light-dark(#ffe4dc,#4a2130);--badink:light-dark(#a8321b,#ffb3a3);
+--glow:0 0 0 1px rgba(232,183,90,.55),0 10px 40px rgba(60,20,80,.25);--disp:"Cormorant Garamond",Georgia,serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#1a1230;color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif;overflow:hidden}
+.ar{font-family:"Baloo Bhaijaan 2",sans-serif;direction:rtl;unicode-bidi:isolate}
+button{font:inherit;cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:8px 20px;color:inherit}
+button:focus-visible,textarea:focus-visible,[tabindex]:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+button:disabled{opacity:.45;cursor:default}
+.btn{background:linear-gradient(180deg,#e25d8c,#c23a6c);color:#fff;font-weight:700;box-shadow:0 3px 0 #8e2350,0 8px 18px rgba(194,58,108,.3);letter-spacing:.01em}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #8e2350}
+.ghost,.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--ink);box-shadow:none}
+.gold{background:linear-gradient(180deg,#f6d690,#e0a944);color:#3a2410;font-weight:800;box-shadow:0 3px 0 #a87420,0 8px 20px rgba(224,169,68,.35)}
+.hide{display:none!important}
+body.intro #tags,body.intro .hud,body.intro .dock,body.intro #bubble{opacity:0;pointer-events:none}
+#tags,.hud,.dock{transition:opacity 1s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- the world ---------- */
+#world{position:fixed;inset:0;width:100%;height:100%;display:block;background:radial-gradient(ellipse at 50% 30%,#ffd9c7,#c9a8e8 55%,#4a3a7a)}
+#tags{position:fixed;inset:0;pointer-events:none;z-index:2}
+.tag{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;cursor:pointer;text-align:center;font:600 17px/1.1 var(--disp);color:#3a2050;padding:6px 14px 7px;border-radius:14px;
+  background:linear-gradient(180deg,rgba(255,250,240,.95),rgba(250,236,214,.92));box-shadow:0 0 0 1px rgba(232,183,90,.8),0 6px 18px rgba(60,20,80,.25);white-space:nowrap;transition:opacity .3s}
+.tag small{display:block;font:700 11px/1.3 Nunito;letter-spacing:.08em;text-transform:uppercase;color:#8e6a3a}
+.tag .meter{display:block;height:4px;border-radius:9px;background:rgba(142,106,58,.2);margin-top:4px;overflow:hidden}.tag .meter i{display:block;height:100%;background:linear-gradient(90deg,#e8b75a,#d8487a)}
+.tag.lock{filter:grayscale(.6);opacity:.85}
+.tag::after{content:"";position:absolute;left:50%;bottom:-7px;width:12px;height:12px;background:#f9ecd6;transform:translateX(-50%) rotate(45deg);box-shadow:1px 1px 0 rgba(232,183,90,.8)}
+
+/* HUD: carved into the world */
+.hud{position:fixed;top:12px;inset-inline:12px;display:flex;align-items:flex-start;gap:10px;z-index:5;pointer-events:none}
+.hud>*{pointer-events:auto}
+.crest{display:flex;flex-direction:column;line-height:1;color:#fff;text-shadow:0 2px 12px rgba(60,20,90,.6)}
+.crest b{font:italic 700 34px/1 var(--disp);letter-spacing:.01em}
+.crest span{font:700 11px/1.6 Nunito;letter-spacing:.22em;text-transform:uppercase;opacity:.9}
+@media(max-width:520px){.crest span{white-space:nowrap;font-size:9px;letter-spacing:.14em}.seg button{font-size:13px;padding-left:6px;padding-right:6px}}
+.sp{flex:1}
+.dn{display:flex;gap:2px;padding:4px;border-radius:999px;background:linear-gradient(180deg,rgba(255,251,243,.96),rgba(246,232,208,.94));box-shadow:var(--glow);position:relative}
+.dn::before{content:"";position:absolute;top:4px;bottom:4px;width:36px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7d6,#ffd36b 55%,#f2a63a);box-shadow:0 0 16px rgba(255,190,80,.8);transition:transform 1.4s cubic-bezier(.65,0,.35,1),background 1.4s,box-shadow 1.4s;inset-inline-start:4px}
+body.night .dn::before{transform:translateX(38px);background:radial-gradient(circle at 35% 30%,#ffffff,#d9dcff 55%,#8f93d8);box-shadow:0 0 16px rgba(170,175,255,.85)}
+.dn button{position:relative;width:36px;height:36px;border-radius:50%;font-size:18px;line-height:1;display:grid;place-items:center;background:none;box-shadow:none;padding:0}
+.dn button[aria-pressed="true"]{filter:none}.dn button[aria-pressed="false"]{opacity:.55}
+.youchip{font:700 12px/1.4 Nunito;letter-spacing:.06em;text-transform:none;opacity:.95;margin-top:2px}
+.introcard .nm{display:block;margin:0 auto 18px;font:700 14px Nunito;animation:rise 1.6s 1.3s both}
+.introcard .nm input{display:block;margin:8px auto 0;width:min(260px,80vw);padding:10px 16px;border-radius:999px;border:0;font:700 17px Nunito;text-align:center;color:#3a2050;background:rgba(255,251,246,.95);box-shadow:0 4px 20px rgba(120,40,90,.25)}
+body.night .orb{background:linear-gradient(180deg,rgba(246,240,255,.95),rgba(222,214,245,.93))}
+.orb{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px 6px 8px;border-radius:999px;color:#3a2050;font-weight:800;
+  background:linear-gradient(180deg,rgba(255,251,243,.96),rgba(246,232,208,.94));box-shadow:var(--glow)}
+.orb .gem{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff,#f6c8da 40%,#d8487a);color:#fff;font-size:15px;box-shadow:0 0 14px rgba(216,72,122,.6)}
+.orb.icon{padding:6px 14px}
+.orb .dot{width:9px;height:9px;border-radius:50%;background:#d8487a;box-shadow:0 0 8px #d8487a}
+.dock{position:fixed;bottom:12px;inset-inline:12px;z-index:5;display:flex;gap:8px;overflow-x:auto;padding:6px 4px;scroll-snap-type:x mandatory;justify-content:safe center}
+.dock button{flex:none;scroll-snap-align:start;display:flex;align-items:center;gap:9px;padding:6px 16px 6px 6px;color:#3a2050;font-weight:800;font-size:14px;
+  background:linear-gradient(180deg,rgba(255,251,243,.95),rgba(246,232,208,.93));box-shadow:var(--glow)}
+.dock button .ring{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:16px;background:conic-gradient(var(--c,#d8487a) calc(var(--p,0)*1%),rgba(120,90,140,.18) 0)}
+.dock button .ring i{width:26px;height:26px;border-radius:50%;background:#fffaf1;display:grid;place-items:center;font-style:normal}
+.dock button.lock{opacity:.75}.dock button.here{box-shadow:0 0 0 2px #e8b75a,0 0 22px rgba(232,183,90,.7)}
+#bubble{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);width:min(580px,calc(100% - 20px));z-index:6;display:flex;gap:12px;align-items:center;padding:10px 16px 10px 10px;border-radius:22px;color:#2c1d3a;
+  background:linear-gradient(180deg,rgba(255,251,243,.97),rgba(248,236,214,.96));box-shadow:var(--glow);animation:pop .35s ease-out}
+#bubble .face{width:56px;height:56px;flex:none;border-radius:50%;box-shadow:0 0 0 2px #e8b75a}
+#bubble p{margin:0;flex:1;font-size:16px}
+#bubble .who{display:block;font:italic 700 15px/1 var(--disp);color:#8e2f63;margin-bottom:2px}
+@keyframes pop{from{transform:translate(-50%,10px);opacity:0}}
+
+/* entrance */
+#intro{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at 50% 55%,rgba(255,170,195,.15),rgba(150,40,80,.5));transition:opacity 1.2s}
+#intro.leave{opacity:0;pointer-events:none}
+.introcard{max-width:600px;text-align:center;color:#fff}
+.introcard .kicker{font:800 12px/1 Nunito;letter-spacing:.32em;text-transform:uppercase;opacity:.9;animation:rise 1.6s .2s both}
+.introcard h1{font:italic 700 clamp(64px,14vw,120px)/1 var(--disp);margin:8px 0 6px;letter-spacing:-.01em;text-shadow:0 0 30px rgba(255,190,220,.9),0 4px 30px rgba(80,20,100,.6);animation:rise 1.8s .5s both}
+.introcard p{font-size:19px;margin:0 auto 26px;max-width:42ch;text-shadow:0 1px 10px rgba(40,10,60,.8);animation:rise 1.8s 1s both}
+.introcard .btn{font-size:18px;padding:12px 34px;animation:rise 1.6s 1.5s both,breathe 3s 3s infinite}
+.introcard .face{width:96px;height:96px;border-radius:50%;box-shadow:0 0 0 3px #e8b75a,0 0 40px rgba(255,200,120,.7);animation:rise 1.6s both}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+@keyframes breathe{50%{box-shadow:0 3px 0 #8e2350,0 0 34px rgba(255,180,210,.9)}}
+
+/* the enchanted book (panel) */
+#panel{position:fixed;inset:0;z-index:20;background:radial-gradient(ellipse at 30% 50%,rgba(20,10,40,0),rgba(20,10,40,.45));display:flex;justify-content:center;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity .35s}
+#panel.open{opacity:1;pointer-events:auto}
+.sheet{position:relative;background:var(--paper);width:min(820px,100%);max-height:94vh;border-radius:28px 28px 0 0;display:flex;flex-direction:column;transform:translateY(40px) scale(.98);transition:transform .4s cubic-bezier(.2,.9,.3,1.2);
+  box-shadow:0 0 0 1px rgba(232,183,90,.7),0 0 0 6px light-dark(rgba(255,250,241,.5),rgba(33,26,51,.5)),0 30px 80px rgba(20,8,40,.5)}
+.sheet::before{content:"";position:absolute;inset:8px;border:1px solid light-dark(rgba(185,133,38,.35),rgba(243,205,125,.25));border-radius:22px 22px 0 0;pointer-events:none}
+#panel.open .sheet{transform:none}
+@media(min-width:900px){#panel{align-items:center;justify-content:flex-end;padding-right:28px}.sheet{border-radius:28px;max-height:92vh;width:min(760px,60vw)}.sheet::before{border-radius:22px}}
+.phead{display:flex;align-items:center;gap:10px;padding:14px 18px 12px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,var(--paper2),var(--paper));border-radius:28px 28px 0 0}
+.phead h2{margin:0;font:700 24px/1.15 var(--disp);flex:1;color:var(--deep)}
+.x{background:var(--cream);min-width:44px;padding:0 14px}
+.pbody{overflow:auto;padding:16px 20px 28px;flex:1}
+.pbody h3{font:700 22px/1.2 var(--disp);margin:20px 0 8px;color:var(--deep)}
+.muted{color:var(--mute);font-size:15px}
+.say{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+.say .face{width:54px;height:54px;flex:none;border-radius:50%;box-shadow:0 0 0 2px var(--gold)}
+.bub{background:var(--cream);border-radius:18px;border-start-start-radius:4px;padding:10px 14px;flex:1}
+.vid{display:flex;align-items:center;gap:14px;background:var(--cream);border-radius:20px;padding:12px 14px;text-align:start;width:100%;margin-bottom:8px;border:1px solid transparent;transition:border-color .2s,transform .2s}
+.vid:hover{border-color:var(--gold);transform:translateX(2px)}
+.vid .n{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f39abb,#c23a6c);color:#fff;display:grid;place-items:center;font-weight:800;flex:none}
+.vid.done .n{background:radial-gradient(circle at 35% 30%,#ffe7a8,#d39a2a);color:#3a2410}
+.vid b{display:block;font-size:17px;line-height:1.3;font-weight:700}
+.vid.lock{opacity:.55;cursor:not-allowed}
+.bar{height:7px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--berry))}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory;margin-bottom:6px}
+.tabs button{flex:none;background:var(--cream);font-size:15px;font-weight:700;padding:6px 14px;scroll-snap-align:start;min-height:40px}
+.tabs button.ok{background:var(--mint);color:var(--mintink)}
+.tabs button[aria-current=true]{background:linear-gradient(180deg,#e25d8c,#c23a6c);color:#fff}
+.row{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:16px;flex-wrap:wrap}
+.card{border:1px solid var(--line);border-radius:20px;padding:14px 16px;background:light-dark(#fffdf8,#261e3a);margin-bottom:10px}
+.card h4{margin:0 0 6px;font:700 20px/1.2 var(--disp);color:var(--deep)}
+.card ul{margin:0;padding-left:20px}.card li{margin:4px 0}
+.box{background:var(--cream);border-radius:16px;padding:12px 14px;margin:10px 0}
+.lilac{background:var(--lilac)}
+.pill{display:inline-block;border-radius:999px;padding:2px 12px;margin:3px;font-size:15px;background:var(--mint);color:var(--mintink)}
+.spk{background:linear-gradient(180deg,#e25d8c,#c23a6c);color:#fff;width:44px;padding:0;display:inline-grid;place-items:center;flex:none}
+.spk svg{width:22px;height:22px}
+.mic{background:var(--deep);color:var(--paper);display:inline-flex;gap:8px;align-items:center;font-weight:700}
+.mic svg{width:20px;height:20px}
+.mic.on{background:#d61f5a;color:#fff;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(216,72,122,.25)}}
+
+/* reading */
+.para{font-size:19px;line-height:1.75;background:light-dark(#fffdf8,#261e3a);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
+.para .s{border-radius:8px;cursor:pointer;padding:1px 2px;transition:background .2s}
+.para .s:hover,.para .s.on{background:light-dark(#fbe3ec,#4a2f5a)}
+.para .s.hl{background:light-dark(#fff1b8,#5a4a1a)}
+.bd{border-left:4px solid var(--gold);background:var(--cream);border-radius:0 18px 18px 0;padding:10px 14px;margin:10px 0}
+.bd .en{font-size:18px;font-weight:700;margin:0 0 6px}
+.bd dl{margin:6px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px}
+.bd dt{font-weight:800;color:var(--deep)}.bd dd{margin:0}
+.w{display:inline-flex;align-items:center;gap:6px;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:2px 4px 2px 12px;margin:3px;font-size:15px}
+.w b{font-weight:800}
+.w button{min-height:30px;width:30px;padding:0;background:var(--cream);font-size:15px}
+.w button.on{background:var(--gold);color:#3a2410}
+details summary{cursor:pointer;color:var(--mute);font-size:14px}
+.pnav{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:8px 0}
+.pdots{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;flex:1}
+.pdots i{width:9px;height:9px;border-radius:50%;background:var(--line)}.pdots i.on{background:var(--berry)}.pdots i.ok{background:var(--mintink)}
+
+/* shadowing studio */
+.line{font:600 22px/1.5 Nunito,sans-serif;margin:4px 0 10px}
+.hit{background:var(--mint);color:var(--mintink);border-radius:5px;padding:0 2px}
+.miss{background:var(--bad);color:var(--badink);border-radius:5px;padding:0 2px;text-decoration:underline wavy}
+.extra{background:var(--lilac);color:var(--deep);border-radius:5px;padding:0 2px;text-decoration:line-through}
+.heard{color:var(--mute);min-height:1.6em;font-style:italic}
+.score{font:700 40px/1 var(--disp);color:var(--deep)}
+.seg{display:flex;background:var(--cream);border-radius:999px;padding:4px;gap:4px;margin-bottom:12px}
+.seg button{flex:1;min-height:40px;font-weight:700}
+.seg button[aria-pressed=true]{background:linear-gradient(180deg,#e25d8c,#c23a6c);color:#fff}
+.studio{display:grid;gap:12px}
+.deck{border:1px solid var(--line);border-radius:20px;padding:14px 16px;background:light-dark(#fffdf8,#261e3a)}
+.deck>h4{margin:0 0 8px;font:700 13px/1 Nunito;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);display:flex;align-items:center;gap:8px}
+.deck>h4 .st{margin-inline-start:auto;font:700 12px/1 Nunito;letter-spacing:.04em;text-transform:none;padding:4px 10px;border-radius:99px;background:var(--cream);color:var(--mute)}
+.deck>h4 .st.on{background:var(--mint);color:var(--mintink)}.deck>h4 .st.rec{background:var(--bad);color:var(--badink)}
+.refline{font:600 23px/1.5 Nunito;margin:0 0 12px}
+.ctrls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ctrls button{min-height:44px;padding:8px 16px;font-weight:700;background:var(--cream);display:inline-flex;gap:6px;align-items:center}
+.ctrls button.pri{background:linear-gradient(180deg,#e25d8c,#c23a6c);color:#fff}
+.ctrls .speed{display:flex;background:var(--cream);border-radius:99px;padding:3px}.ctrls .speed button{min-height:38px;padding:4px 12px;background:transparent}.ctrls .speed button[aria-pressed=true]{background:var(--paper);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.desk textarea{min-height:170px;font:600 20px/1.55 Nunito;padding:14px 16px}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.cmp{grid-template-columns:1fr}}
+.cmp>div{background:var(--cream);border-radius:16px;padding:12px 14px;font-size:18px;line-height:1.7}
+.cmp b.lab{display:block;font:800 12px/1.4 Nunito;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}
+.tries{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.tries span{font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--cream)}
+.tries span.good{background:var(--mint);color:var(--mintink)}
+.sdots{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;flex:1}
+.sdots button{width:26px;height:26px;min-height:0;padding:0;border-radius:50%;font-size:11px;font-weight:800;background:var(--line);color:var(--ink)}
+.sdots button.ok{background:var(--mint);color:var(--mintink)}.sdots button.mid{background:#fde7b3;color:#7a5410}.sdots button.on{outline:3px solid var(--berry);outline-offset:1px}
+.full p{margin:0 0 10px;padding:6px 10px;border-radius:12px;transition:background .3s;font-size:18px;line-height:1.7;cursor:pointer}
+.full p.now{background:light-dark(#fff1b8,#5a4a1a)}
+
+/* quiz etc */
+.q{font:700 19px/1.5 Nunito;margin:6px 0}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{display:flex;gap:10px;align-items:center;text-align:left;background:var(--cream);font-size:16px;border-radius:18px;padding:10px 14px}
+.opt b{width:30px;height:30px;border-radius:50%;background:var(--paper);display:grid;place-items:center;flex:none}
+.opt.right{background:var(--mint);color:var(--mintink)}.opt.wrong{background:var(--bad);color:var(--badink)}
+.why{margin-top:10px;padding:10px 14px;border-radius:16px;background:var(--lilac)}
+.timer{font:700 60px/1 var(--disp);color:var(--deep);text-align:center;margin:10px 0}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line)}
+.chk input{width:22px;height:22px;accent-color:var(--berry);margin-top:4px;flex:none}
+textarea{width:100%;min-height:120px;border-radius:16px;border:1px solid var(--line);padding:12px;font:16px/1.5 Nunito,sans-serif;background:light-dark(#fffdf8,#1d1630);color:var(--ink);resize:vertical}
+.fb{margin-top:14px;border-radius:18px;padding:14px;background:var(--cream)}
+.fb.good{background:var(--mint);color:var(--mintink)}
+.mist{background:var(--paper);color:var(--ink);border-radius:14px;padding:8px 12px;margin-top:8px}
+.mist s{color:#c2412a}.mist ins{color:var(--mintink);text-decoration:none;font-weight:700}
+.chat{display:grid;gap:8px;margin-bottom:10px}
+.msg{max-width:88%;padding:10px 14px;border-radius:18px}
+.msg.ai{background:var(--cream);justify-self:start;border-start-start-radius:4px}
+.msg.me{background:var(--lilac);justify-self:end;border-start-end-radius:4px}
+.msg .fix{display:block;font-size:14px;margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)}
+.flash{text-align:center;padding:26px 14px;border-radius:24px;background:var(--cream);margin:10px 0}
+.flash .big{font:700 36px/1.1 var(--disp);color:var(--deep)}
+
+/* journal */
+.quest{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:18px;background:var(--cream);margin-bottom:8px}
+.quest .ic{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:20px;background:var(--paper);box-shadow:0 0 0 1px var(--line)}
+.quest.done .ic{background:radial-gradient(circle at 35% 30%,#fff3c4,#e0a944)}
+.quest.now{box-shadow:0 0 0 2px var(--gold)}
+.quest b{display:block;font-weight:800}
+.ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ach div{border-radius:18px;padding:14px;text-align:center;background:var(--cream);opacity:.55}
+.ach div.got{opacity:1;box-shadow:0 0 0 2px var(--gold),0 6px 18px rgba(232,183,90,.25)}
+.ach .big{font-size:30px;display:block}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.stats div{background:var(--cream);border-radius:16px;padding:12px;text-align:center}.stats b{display:block;font:700 32px/1 var(--disp);color:var(--deep)}
+
+/* map */
+#map{position:fixed;inset:0;z-index:25;display:grid;place-items:center;padding:14px;background:rgba(20,10,40,.55);opacity:0;pointer-events:none;transition:opacity .35s}
+#map.open{opacity:1;pointer-events:auto}
+.mapcard{width:min(920px,100%);max-height:94vh;overflow:auto;border-radius:26px;background:#fff4f2;box-shadow:0 0 0 2px #f2a6bd,0 0 0 8px rgba(255,214,226,.5),0 30px 80px rgba(120,30,60,.35);padding:14px;color:#7a2840}
+.mapcard h2{margin:2px 8px 8px;font:italic 700 30px/1 var(--disp);display:flex;align-items:center;gap:10px}
+.mapcard svg{width:100%;height:auto;display:block;border-radius:18px}
+.mapcard svg .isle{cursor:pointer}.mapcard svg .isle:hover .lab{fill:#8e2f63}
+#toast{position:fixed;bottom:92px;left:50%;transform:translateX(-50%);background:#2c1d3a;color:#fff;padding:10px 18px;border-radius:16px;z-index:40;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;box-shadow:0 0 0 1px rgba(232,183,90,.6)}
+#toast.show{opacity:1}
+.petal{position:fixed;z-index:41;pointer-events:none;font:800 22px Nunito;color:#e0a944;text-shadow:0 0 10px rgba(255,220,140,.9);animation:up 1.2s ease-out forwards}
+@keyframes up{to{transform:translateY(-80px);opacity:0}}
+.celebrate{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:45;text-align:center;color:#fff;pointer-events:none;animation:cel 3.2s ease-out forwards}
+.celebrate b{display:block;font:italic 700 clamp(30px,6vw,52px)/1.05 var(--disp);text-shadow:0 0 24px rgba(255,200,120,.9),0 2px 18px rgba(60,20,90,.7)}
+.celebrate span{font:800 13px/1 Nunito;letter-spacing:.25em;text-transform:uppercase;text-shadow:0 1px 8px rgba(60,20,90,.8)}
+@keyframes cel{0%{opacity:0;transform:translate(-50%,16px) scale(.9)}12%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-14px)}}
+.aerr{margin:8px 0 0;padding:10px 12px;border-radius:12px;background:#fff0f0;color:#9b2335;font:600 14px/1.4 Nunito,sans-serif;border:1px solid #f3b6be}
+</style>
+</head>
+<body class="intro">
+<canvas id="world" aria-label="Strawberry Village: a pink storybook village where each place is a lesson"></canvas>
+<div id="tags"></div>
+<div class="hud" id="hud">
+  <div class="crest"><b>Bloom</b><span id="where">Strawberry Village</span><span class="youchip" id="youchip"></span></div>
+  <span class="sp"></span>
+  <div class="dn" role="group" aria-label="Time of day"><button id="dayBtn" aria-label="Morning" aria-pressed="true">☀️</button><button id="nightBtn" aria-label="Night" aria-pressed="false">🌙</button></div>
+  <button class="orb" id="petalBtn" title="Your petals: the light you have earned"><span class="gem">✿</span><span id="petals">0</span></button>
+  <button class="orb icon" id="journalBtn" aria-label="Quest journal">📜<span class="dot hide" id="jdot"></span></button>
+  <button class="orb icon" id="mapBtn" aria-label="World map">🗺️</button>
+</div>
+<div id="bubble" class="hide"><span id="bface"></span><p><span class="who">Valentina</span><span id="btext"></span></p></div>
+<nav class="dock" id="dock" aria-label="Places in Strawberry Village"></nav>
+
+<section id="intro" aria-label="Welcome">
+  <div class="introcard">
+    <span id="iface"></span>
+    <div class="kicker">Welcome to Strawberry Village</div>
+    <h1>Bloom</h1>
+    <p>A world where every video you love becomes an adventure, and English blooms in your voice.</p>
+    <label class="nm">What should the village call you?<input id="nameIn" maxlength="24" autocomplete="given-name" placeholder="Your name"></label>
+    <button class="btn" id="startBtn">Enter the village</button>
+  </div>
+</section>
+
+<section id="map" aria-modal="true" role="dialog" aria-label="World map"><div class="mapcard"><h2>🍓 Strawberry Village<span class="sp"></span><button class="x" id="mapClose" aria-label="Close map">✕</button></h2><div id="mapSvg"></div></div></section>
+
+<section id="panel" aria-modal="true" role="dialog" aria-labelledby="ptitle">
+  <div class="sheet">
+    <div class="phead"><button class="x" id="backBtn" aria-label="Back">←</button><h2 id="ptitle"></h2><button class="x" id="closeBtn" aria-label="Close">✕</button></div>
+    <div class="pbody" id="pbody"></div>
+  </div>
+</section>
+<div id="toast" role="status"></div>
+
+<script src="standalone.js"></script>
+<script src="content.js"></script>
+<script src="content2.js"></script>
+<script src="three.min.js"></script>
+<script>
+{
+const C=window.BLOOM_CONTENT,V=C.videos;
+let VAL=`<svg class="face" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#ffe1ea"/><g transform="translate(50 52)"><ellipse rx="11" ry="17" cy="-16" fill="#fff6f8" stroke="#f3a9bf" stroke-width="1.5" transform="rotate(0)"/><ellipse rx="11" ry="17" cy="-16" fill="#fff6f8" stroke="#f3a9bf" stroke-width="1.5" transform="rotate(72)"/><ellipse rx="11" ry="17" cy="-16" fill="#fff6f8" stroke="#f3a9bf" stroke-width="1.5" transform="rotate(144)"/><ellipse rx="11" ry="17" cy="-16" fill="#fff6f8" stroke="#f3a9bf" stroke-width="1.5" transform="rotate(216)"/><ellipse rx="11" ry="17" cy="-16" fill="#fff6f8" stroke="#f3a9bf" stroke-width="1.5" transform="rotate(288)"/><path d="M-9 -4 Q0 -10 9 -4 Q10 8 0 14 Q-10 8 -9 -4Z" fill="#ef5a78"/><path d="M-6 -6 L0 -1 L6 -6" stroke="#5fae6a" stroke-width="3" fill="none" stroke-linecap="round"/><g fill="#ffe7a8"><circle cx="-3" cy="3" r="1.2"/><circle cx="3" cy="3" r="1.2"/><circle cx="0" cy="8" r="1.2"/></g></g></svg>`;
+const SPK=`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>`;
+const MIC=`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2z"/></svg>`;
+document.getElementById('iface').innerHTML=VAL;document.getElementById('bface').innerHTML=VAL;
+
+const PLACES=[
+ {k:"runway",n:"The Flower Garden",sk:"Walk & poise",d:"Playlist 1 · Walk Like a Lady",open:true,p:[-36,12],h:0,r:12,grass:"#cdebb2",acc:"#e25d8c",ic:"🌷"},
+ {k:"salon",n:"Berry Café",sk:"Conversation",d:"Free talk with Valentina",open:true,p:[8,38],h:0,r:11,grass:"#d6efbb",acc:"#ff6f95",ic:"🍓"},
+ {k:"mirror",n:"The Cozy Bakery",sk:"Review & words",d:"Your mistakes and your words",open:true,p:[38,6],h:0,r:11,grass:"#d3ecb8",acc:"#f2a65a",ic:"🧁"},
+ {k:"icons",n:"Storybook Library",sk:"Feminine icons",d:"Playlist 2 · Feminine icons",open:true,need:15,p:[12,-38],h:0,r:12,grass:"#d9eebf",acc:"#c5a3e8",ic:"📖"},
+ {k:"pl2",n:"Pink Learning Academy",sk:"Etiquette & elegance",d:"Playlist 3 · Elegance and etiquette",open:true,need:30,p:[-30,-27],h:0,r:13,grass:"#d0ebb6",acc:"#e2456d",ic:"🎀"}];
+const STEPS=[["lesson","Lesson"],["read","Read"],["shadow","Shadow"],["quiz","Check"],["move","Move"],["speak","Speak"],["scene","Scene"]];
+
+/* ---------- state ---------- */
+let S={petals:0,done:{},notes:[],arch:null,ans:{},deck:{},bd:{}};
+const KEY="bloom-v1";
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)S=Object.assign(S,s)}catch(e){}
+S.deck=S.deck||{};S.bd=S.bd||{};
+let docRef=null,saveT=null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  if(docRef){clearTimeout(saveT);saveT=setTimeout(()=>{const o=JSON.parse(JSON.stringify(S));delete o.bd;docRef.set(o).catch(()=>{})},900)}}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),2600)};
+function petal(n,el){S.petals+=n;$("petals").textContent=S.petals;save();if(!el)return;
+  const r=el.getBoundingClientRect(),p=document.createElement("span");p.className="petal";p.textContent="+"+n+" ✿";
+  p.style.left=(r.left+r.width/2)+"px";p.style.top=(r.top+10)+"px";document.body.appendChild(p);setTimeout(()=>p.remove(),1300)}
+function mark(v,step,n,el){S.done[v.id]=S.done[v.id]||{};if(!S.done[v.id][step]){S.done[v.id][step]=1;petal(n||2,el);setTimeout(()=>{ev("step");if(prog(v)>=1){celebrate("Lesson complete","The village blooms brighter");lumiSay("You finished the whole lesson! Look at the lanterns around this place: one more is shining.",6000)}else if(Math.random()<.5)spawnStar()},0)}else save()}
+const prog=v=>STEPS.filter(([s])=>(S.done[v.id]||{})[s]).length/STEPS.length;
+$("petals").textContent=S.petals;
+const splitS=p=>p.match(/[^.!?]+[.!?]+['"]?(\s|$)|[^.!?]+$/g).map(s=>s.trim()).filter(Boolean);
+
+/* ---------- capabilities ---------- */
+let tts=null,sample=null,dict=null,db=null,uid=null;
+if(window.claude&&claude.use){
+  setTimeout(getTTS,0);
+  claude.use("sample").then(s=>sample=s).catch(()=>{});
+  claude.use("dictation").then(d=>{dict=d;document.querySelectorAll(".mic").forEach(b=>b.classList.remove("hide"))}).catch(()=>{});
+  Promise.all([claude.use("db"),claude.use("user")]).then(async([d,u])=>{
+    if(!d||!u)return;uid=await u.id();if(!uid)return;db=d;
+    const ref=db.doc("data/users/"+uid+"/state");
+    try{const snap=await ref.get();
+      if(snap.exists){const r=JSON.parse(JSON.stringify(snap.data()));if((r.petals||0)>=S.petals){const bd=S.bd;S=Object.assign(S,r);S.bd=bd;S.deck=S.deck||{};$("petals").textContent=S.petals;dockDraw();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}}
+      if(snap.exists||(snap.metadata&&snap.metadata.fromCache===false)){docRef=ref;save()}
+    }catch(e){}
+  }).catch(()=>{});
+}
+/* ---------- ONE audio system for the whole world ----------
+   Every sound goes through AUD. A new sound replaces the old one, Stop really stops,
+   and a stopped/replaced line is never replayed by a fallback voice. */
+const AUD={tok:0,state:"idle",eng:null,rec:null};window.AUD=AUD;
+function audSet(st){AUD.state=st;W.talking=st==="playing";document.dispatchEvent(new CustomEvent("aud",{detail:st}))}
+/* The voice: Claude's own voice through the tts capability. No browser robot voice.
+   A new line simply replaces the old one (tts.speak replaces), so we never send stop() right before speak();
+   stop() is only sent when the learner really stops. Any failure is shown on screen, never swallowed. */
+let ttsReady=null;
+function getTTS(){if(tts)return Promise.resolve(tts);if(ttsReady)return ttsReady;
+  ttsReady=new Promise(res=>{let n=0;const tryIt=()=>{if(window.claude&&claude.use){claude.use("tts").then(t=>{if(t){tts=t;wireTTS(t)}res(t||null)}).catch(()=>res(null))}else if(n++<40)setTimeout(tryIt,250);else res(null)};tryIt()});
+  return ttsReady.then(t=>{if(!t)ttsReady=null;return t})}
+let ttsWired=false;
+function wireTTS(t){if(ttsWired||!t||!t.onState)return;ttsWired=true;t.onState(({state})=>{if(AUD.eng!=="tts")return;if(state==="paused")audSet("paused");else if(state==="speaking")audSet("playing")})}
+const AUDMSG={not_granted:"Voice is turned off for this page. Turn it on from the page's sound/voice setting, then press Play again.",
+  busy:"The microphone is listening. Stop it first, then press Play.",rate_limited:"Too many lines in a row. Wait a few seconds, then press Play again.",
+  none:"The voice isn't available in this view. This browser has no English voice. Try Chrome or Edge, then press Play.",
+  other:"The voice couldn't start. Press Play again."};
+function audErr(code,msg){AUD.err=code;document.dispatchEvent(new CustomEvent("auderr",{detail:{code,msg:AUDMSG[code]||AUDMSG.other}}));toast(AUDMSG[code]||(AUDMSG.other+(msg?" ("+msg+")":"")))}
+const STOPCODES=/stop|cancel|replac|interrupt|abort/i;
+function speak(text,rate){
+  text=String(text||"").slice(0,1990);if(!text)return Promise.resolve(false);
+  const my=++AUD.tok;AUD.pendingStop=false;stopMyRec();AUD.err=null;
+  audSet("playing");AUD.eng="tts";
+  const fin=ok=>{if(my===AUD.tok){AUD.eng=null;audSet("idle")}return ok};const t0=performance.now();
+  const r=Math.min(1.5,Math.max(.7,rate||.9));
+  return getTTS().then(t=>{
+    if(my!==AUD.tok)return false;
+    if(!t){audErr("none");return fin(false)}
+    const go=(retry)=>t.speak(text,{language:"en",voice:"airy",rate:r}).then(()=>fin(true),e=>{
+      const c=(e&&(e.code||e.reason||e.message))||"";
+      if(my!==AUD.tok)return false;                       // something newer took over: stay quiet
+      if(!retry&&!AUDMSG[c]&&performance.now()-t0<700)return go(true); // a late stop/replace hit the fresh line: say it once more
+      if(STOPCODES.test(String(c)))return fin(false);      // stopped on purpose
+      audErr(AUDMSG[c]?c:"other",c);return fin(false)});
+    return go(false)})}
+function stopSpeak(){AUD.tok++;if(AUD.eng==="tts"||AUD.state!=="idle"){AUD.pendingStop=true;Promise.resolve().then(()=>{if(AUD.pendingStop){AUD.pendingStop=false;try{tts&&tts.stop()}catch(e){}}})}stopMyRec();AUD.eng=null;if(AUD.state!=="idle")audSet("idle")}
+function pauseSpeak(){if(AUD.state!=="playing")return;try{if(AUD.eng==="tts"&&tts&&tts.pause)tts.pause();else if(AUD.eng==="rec"&&AUD.rec)AUD.rec.pause()}catch(e){}audSet("paused")}
+function resumeSpeak(){if(AUD.state!=="paused")return;try{if(AUD.eng==="tts"&&tts&&tts.resume)tts.resume();else if(AUD.eng==="rec"&&AUD.rec)AUD.rec.play()}catch(e){}audSet("playing")}
+function playRec(url){stopSpeak();const my=AUD.tok,a=new Audio(url);AUD.rec=a;AUD.eng="rec";audSet("playing");
+  return new Promise(res=>{a.onended=a.onerror=()=>{if(my===AUD.tok){AUD.rec=null;AUD.eng=null;audSet("idle")}res()};a.play().catch(()=>{audSet("idle");toast("Your recording couldn't play.");res()})})}
+function stopMyRec(){if(AUD.rec){try{AUD.rec.pause()}catch(e){}AUD.rec=null}}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stopSpeak()});
+
+let micOn=null,micCb={},micWired=false,micStopping=false;
+const micStop=()=>{micStopping=true;dict.stop().catch(()=>{}).then(()=>{micStopping=false})};
+const micCall=(f,a)=>{try{f&&f(a)}catch(e){}};
+function micReset(){if(micOn){micOn.classList.remove("on");micOn.lastChild.textContent=micOn.dataset.lab||" Speak"}micOn=null}
+function wireMic(){if(micWired||!dict)return;micWired=true;
+  dict.onPartial(({text})=>{if(micOn)micCall(micCb.onPartial,text)});
+  dict.onFinal(({text})=>micCall(micCb.onFinal,text));
+  dict.onState(({state,reason})=>{if(state!=="idle")return;micStopping=false;
+    if(micOn){const end=micCb.onEnd;micReset();micCall(end)}
+    if(reason==="hidden")toast("The mic stopped because the page was hidden. Press Speak again.")});}
+function bindMic(btn,cb){
+  if(!btn)return;if(dict)btn.classList.remove("hide");
+  btn.dataset.lab=btn.lastChild.textContent;
+  btn.onclick=()=>{
+    if(!dict){toast("The mic is not available here. Type instead.");return}
+    if(micOn===btn){micStop();return}
+    if(micOn||micStopping){if(micOn){micStop()}toast("I stopped the other mic. Press this one again to speak.");return}
+    stopSpeak();wireMic();micCall(cb.onStart);const p=dict.start();micCb=cb;micOn=btn;btn.classList.add("on");btn.lastChild.textContent=" Stop";
+    p.catch(e=>{if(micOn===btn)micReset();const c=e&&e.code;
+      toast(c==="not_granted"?"The mic permission is off. You can type instead.":c==="dismissed"?"You closed the mic request. Press Speak to try again.":c==="busy"?"The mic is still finishing. Wait a second, then press again.":"The mic didn't start. Try again.")});
+  };
+}
+const micBtn=id=>`<button class="mic${dict?"":" hide"}" id="${id}">${MIC}<span> Speak</span></button>`;
+async function ask(prompt,tier){
+  if(!sample)throw{code:"none"};
+  if(sample.json)return await sample.json(prompt,{modelTier:tier||"default",cache:false});
+  const o=await sample(prompt,{modelTier:tier||"default",cache:false});return JSON.parse(o.text.slice(o.text.indexOf("{"),o.text.lastIndexOf("}")+1));
+}
+const aiErr=e=>e&&e.code==="rate_limited"?"Too many requests. Wait a minute and try again.":e&&e.code==="not_granted"?"AI help is turned off here.":e&&e.code==="none"?"AI help isn't available right now. Try again later.":"That didn't work this time. Try again.";
+function addNotes(list,src){(list||[]).forEach(m=>{if(m&&m.wrong&&m.right)S.notes.unshift({w:String(m.wrong),r:String(m.right),why:String(m.why||m.why_ar||""),src,t:Date.now()})});S.notes=S.notes.slice(0,300);save()}
+
+/* ---------- 3D world ---------- */
+const W={ok:false};window.W=W;
+let bubbleT=null;
+function bubble(t,ms,who){who=who||"Valentina";W.lastTalk=performance.now();const now=performance.now(),dur=Math.min(ms||4200,String(t).length*60);
+  if(who==="Lumi")W.lumiTalk=now+dur;else W.talkUntil=now+dur;
+  $("bface").innerHTML=VAL;$("bubble").querySelector(".who").textContent=who;$("btext").textContent=t;
+  const b=$("bubble");b.classList.add("hide");void b.offsetWidth;b.classList.remove("hide");clearTimeout(bubbleT);bubbleT=setTimeout(()=>b.classList.add("hide"),ms||4200)}
+W.say=bubble;
+try{
+  const cv=$("world");
+  const isMob=innerWidth<700;
+  const R=new THREE.WebGLRenderer({canvas:cv,antialias:!isMob||devicePixelRatio<2});
+  R.setPixelRatio(Math.min(devicePixelRatio,isMob?1.5:1.75));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+  R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.NoToneMapping;
+  const LC=c=>new THREE.Color(c).convertSRGBToLinear();
+  const scene=new THREE.Scene();scene.fog=new THREE.Fog(LC("#fbe1e6"),130,440);
+  const cam=new THREE.PerspectiveCamera(42,1,.1,1000);cam.position.set(80,45,80);
+  // ---- sky: peach horizon, pink haze, soft blue high above, warm sun glow ----
+  const sky=new THREE.Mesh(new THREE.SphereGeometry(700,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{t:{value:0},n:{value:0}},
+    vertexShader:"varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+    fragmentShader:"uniform float t;uniform float n;varying vec3 p;float hs(vec3 q){return fract(sin(dot(q,vec3(127.1,311.7,74.7)))*43758.5453);}void main(){float h=p.y;vec3 hor=vec3(1.,.9,.84),pink=vec3(1.,.82,.87),top=vec3(.74,.83,.98);vec3 c=mix(hor,pink,smoothstep(-.05,.16,h));c=mix(c,top,smoothstep(.18,.75,h));vec3 sd=normalize(vec3(-.55,.38,.5));float s=max(dot(p,sd),0.);c+=vec3(1.,.86,.68)*pow(s,24.)*.55+vec3(1.,.9,.8)*pow(s,4.)*.18;vec3 nh=vec3(.42,.3,.52),nm=vec3(.24,.19,.42),nt=vec3(.08,.09,.24);vec3 d=mix(nh,nm,smoothstep(-.05,.2,h));d=mix(d,nt,smoothstep(.2,.8,h));vec3 md=normalize(vec3(.5,.42,-.45));float m=max(dot(p,md),0.);d+=vec3(1.,.95,.86)*smoothstep(.9985,.9992,m)+vec3(.7,.6,.95)*pow(m,18.)*.35;vec3 g=floor(p*260.);float st=step(.9965,hs(g))*smoothstep(.05,.3,h);st*=.55+.45*sin(t*2.+hs(g+1.)*40.);d+=vec3(1.,.96,.9)*st;gl_FragColor=vec4(mix(c,d,n),1.);}"}));
+  sky.renderOrder=-2;scene.add(sky);
+  const hemi=new THREE.HemisphereLight(LC("#fff2ee"),LC("#cfe2b4"),.62);scene.add(hemi);
+  const sun=new THREE.DirectionalLight(LC("#fff0dc"),1.25);sun.position.set(-40,60,35);sun.castShadow=true;sun.shadow.mapSize.set(isMob?1024:2048,isMob?1024:2048);
+  Object.assign(sun.shadow.camera,{left:-34,right:34,top:34,bottom:-34,near:1,far:220});sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;scene.add(sun);scene.add(sun.target);
+  const fill=new THREE.DirectionalLight(LC("#ffd7e6"),.35);fill.position.set(50,25,-60);scene.add(fill);
+  const M=(c,o)=>{o=Object.assign({roughness:.85},o||{});if(o.color===undefined)o.color=LC(c);if(o.emissive&&typeof o.emissive==="string")o.emissive=LC(o.emissive);return new THREE.MeshStandardMaterial(o)};
+  const G=(c,i)=>new THREE.MeshStandardMaterial({color:LC(c),emissive:LC(c),emissiveIntensity:i??1,roughness:.4});
+  const add=(geo,mat,x,y,z,par)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x||0,y||0,z||0);m.castShadow=true;m.receiveShadow=true;(par||scene).add(m);return m};
+  const rnd=(a=>()=>(a=Math.imul(a^a>>>15,a|1),a^=a+Math.imul(a^a>>>7,a|61),((a^a>>>14)>>>0)/4294967296))(12345);
+  const V3=THREE.Vector3;
+  const tex=(w,h,draw,rep)=>{const c=document.createElement("canvas");c.width=w;c.height=h;draw(c.getContext("2d"),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1])}return t};
+  // ---- hand-painted textures ----
+  const cobbleT=rep=>tex(256,256,(x,w,h)=>{x.fillStyle="#efdcc8";x.fillRect(0,0,w,h);const cols=["#f6e7d8","#f3dccb","#f8e9e2","#eed6c4","#f6dcd6"];
+    for(let r=0;r<9;r++)for(let c=0;c<7;c++){const cx=c*38+(r%2)*19+rnd()*6,cy=r*30+rnd()*5;x.fillStyle=cols[(r*7+c)%5];x.beginPath();x.ellipse(cx%256,cy,16+rnd()*3,12+rnd()*2,rnd()*.4,0,7);x.fill();x.strokeStyle="rgba(190,150,125,.55)";x.lineWidth=2;x.stroke()}},rep);
+  const plasterT=(base,rep)=>tex(128,128,(x,w,h)=>{x.fillStyle=base;x.fillRect(0,0,w,h);for(let i=0;i<500;i++){x.fillStyle=`rgba(${rnd()<.5?"255,255,255":"160,110,100"},${rnd()*.07})`;x.fillRect(rnd()*w,rnd()*h,2+rnd()*3,2+rnd()*3)}},rep||[2,2]);
+  const shingleT=(base,dark,rep)=>tex(128,128,(x,w,h)=>{x.fillStyle=dark;x.fillRect(0,0,w,h);for(let r=0;r<8;r++)for(let c=0;c<5;c++){const cx=c*32+(r%2)*16,cy=r*16;x.fillStyle=base;x.beginPath();x.moveTo(cx-16,cy);x.lineTo(cx-16,cy+10);x.arc(cx,cy+10,16,Math.PI,0,true);x.lineTo(cx+16,cy);x.fill();x.strokeStyle="rgba(0,0,0,.08)";x.stroke()}},rep||[3,3]);
+  const stripeT=(a,b,n)=>tex(128,32,(x,w,h)=>{for(let i=0;i<n;i++){x.fillStyle=i%2?b:a;x.fillRect(i*w/n,0,w/n+1,h)}});
+  const woodT=(base,rep)=>tex(128,128,(x,w,h)=>{x.fillStyle=base;x.fillRect(0,0,w,h);for(let i=0;i<8;i++){x.fillStyle="rgba(90,50,30,.12)";x.fillRect(0,i*16,w,1.5);for(let j=0;j<6;j++){x.fillStyle=`rgba(90,50,30,${rnd()*.06})`;x.fillRect(rnd()*w,i*16+rnd()*14,20+rnd()*40,1)}}},rep||[1,1]);
+  const seedT=tex(128,128,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,"#f2465e");g.addColorStop(1,"#d92445");x.fillStyle=g;x.fillRect(0,0,w,h);
+    for(let r=0;r<8;r++)for(let c=0;c<8;c++){const cx=c*16+(r%2)*8+4,cy=r*16+6;x.fillStyle="rgba(150,10,30,.35)";x.beginPath();x.ellipse(cx,cy+1,3.2,4,0,0,7);x.fill();x.fillStyle="#ffe9a0";x.beginPath();x.ellipse(cx,cy,1.6,2.4,0,0,7);x.fill()}},[3,2]);
+  const signT=(txt,bg,fg,sub)=>tex(512,160,(x,w,h)=>{x.fillStyle=bg;x.beginPath();x.roundRect(6,6,w-12,h-12,40);x.fill();x.strokeStyle="#fff7ef";x.lineWidth=8;x.stroke();
+    x.fillStyle=fg;x.textAlign="center";x.font="italic 700 68px 'Cormorant Garamond',Georgia,serif";x.fillText(txt,w/2,sub?86:100);if(sub){x.font="800 24px Nunito,Arial";x.fillText(sub,w/2,128)}});
+  // ---- the land: a flat, flowery valley ringed by soft rolling hills ----
+  const hgt=(x,z)=>{const d=Math.hypot(x,z);const f=Math.max(0,Math.min(1,(d-70)/60));return f*f*(10+6*Math.sin(x*.035+1)+5*Math.cos(z*.04)+3*Math.sin((x+z)*.09))};
+  {const g=new THREE.PlaneGeometry(760,760,180,180);g.rotateX(-Math.PI/2);const p=g.attributes.position,col=[],c=new THREE.Color(),A=LC("#d3eab8"),B=LC("#c2e2a8"),P=LC("#f7d3da"),Cr=LC("#f1ecc8");
+    for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,hgt(x,z));const n=.5+.5*Math.sin(x*.07)*Math.cos(z*.06)+.25*Math.sin(x*.21+z*.17);
+      c.copy(A).lerp(B,Math.min(1,Math.max(0,n)));const pk=Math.max(0,Math.sin(x*.045+2)*Math.sin(z*.05-1)-.35)*1.6;c.lerp(P,Math.min(.7,pk));c.lerp(Cr,Math.max(0,.25*Math.sin(x*.13)*Math.sin(z*.11)));col.push(c.r,c.g,c.b)}
+    g.setAttribute("color",new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();const gr=new THREE.Mesh(g,M("#ffffff",{vertexColors:true,roughness:1}));gr.receiveShadow=true;scene.add(gr)}
+  // distant hills: soft lilac and pink, layered for depth
+  [[230,"#e9c9dc",22],[300,"#dcc6e8",30],[380,"#cfc3e6",40]].forEach(([r,cl,h],j)=>{for(let i=0;i<14;i++){const a=i/14*6.28+j*.4+rnd()*.2;const s=add(new THREE.SphereGeometry(1,24,12,0,Math.PI*2,0,Math.PI/2),M(cl,{roughness:1}),Math.cos(a)*r,-2,Math.sin(a)*r);s.scale.set(55+rnd()*40,h+rnd()*h*.6,40+rnd()*20);s.castShadow=false;s.rotation.y=-a}});
+  // ---- shared props ----
+  const placeObj=[],clickObj=[],anim={steam:[],spin:[],flags:[],jets:[],bfly:[],lamps:[]};
+  // strawberry (lathe body with seeds, leafy cap)
+  const berryG=new THREE.LatheGeometry([[0,-1],[.3,-.85],[.58,-.45],[.72,-.05],[.72,.28],[.56,.52],[.24,.66],[0,.68]].map(([x,y])=>new THREE.Vector2(x,y)),24);
+  const berryM=M("#ffffff",{map:seedT,roughness:.45}),leafM=M("#79c06a",{roughness:.7}),leafG=new THREE.ConeGeometry(.22,.7,4);leafG.rotateX(Math.PI/2);leafG.translate(0,0,.32);
+  function berry(s,par,x,y,z,glow){const g=new THREE.Group();g.position.set(x||0,y||0,z||0);g.scale.setScalar(s);(par||scene).add(g);
+    const b=add(berryG,glow?new THREE.MeshStandardMaterial({map:seedT,color:LC("#ffffff"),emissive:LC("#ff6a86"),emissiveIntensity:.35,roughness:.4}):berryM,0,0,0,g);
+    for(let i=0;i<6;i++){const l=add(leafG,leafM,0,.62,0,g);l.rotation.set(-.35,i/6*Math.PI*2,0);l.scale.set(1,.35,1)}add(new THREE.CylinderGeometry(.05,.07,.35,6),leafM,0,.82,0,g);return g}
+  // windows, doors, roofs, awnings
+  const glassM=M("#ffe7b8",{emissive:"#ffcf8a",emissiveIntensity:.35,roughness:.2}),frameM=M("#fffaf3"),doorM=M("#ffffff",{map:woodT("#c98f6f")});
+  function windowAt(par,x,y,z,w,h,round,box){const g=new THREE.Group();g.position.set(x,y,z);par.add(g);
+    if(round){add(new THREE.CircleGeometry(w/2,24),glassM,0,0,.06,g);add(new THREE.TorusGeometry(w/2,.09,8,24),frameM,0,0,.06,g);add(new THREE.BoxGeometry(.07,w,.06),frameM,0,0,.1,g);add(new THREE.BoxGeometry(w,.07,.06),frameM,0,0,.1,g)}
+    else{add(new THREE.PlaneGeometry(w,h),glassM,0,0,.06,g);add(new THREE.BoxGeometry(w+.25,.16,.16),frameM,0,h/2,.06,g);add(new THREE.BoxGeometry(w+.25,.16,.16),frameM,0,-h/2,.06,g);
+      [-1,1].forEach(s=>add(new THREE.BoxGeometry(.14,h,.16),frameM,s*w/2,0,.06,g));add(new THREE.BoxGeometry(.07,h,.06),frameM,0,0,.1,g);add(new THREE.BoxGeometry(w,.07,.06),frameM,0,0,.1,g);
+      [-1,1].forEach(s=>add(new THREE.BoxGeometry(w*.42,h*1.05,.08),M(rnd()<.5?"#f48fb1":"#9fd7b8"),s*(w*.72),0,.04,g))}
+    if(box){add(new THREE.BoxGeometry(w+.3,.3,.4),M("#c98f6f"),0,-(round?w/2:h/2)-.2,.25,g);for(let i=0;i<5;i++)add(new THREE.SphereGeometry(.16,8,6),M(["#ff7aa2","#ffffff","#ff4f74","#ffd1dc","#ffb86b"][i]),-w/2+.1+i*(w-.2)/4,-(round?w/2:h/2),.3,g)}
+    return g}
+  function door(par,x,z,w,h){const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(-w/2,h-w/2);s.absarc(0,h-w/2,w/2,Math.PI,0,true);s.lineTo(w/2,0);s.lineTo(-w/2,0);
+    const d=add(new THREE.ExtrudeGeometry(s,{depth:.15,bevelEnabled:false}),doorM,x,0,z,par);add(new THREE.SphereGeometry(.09,8,6),M("#f2c46d",{metalness:.5,roughness:.3}),x+w*.3,h*.45,z+.2,par);return d}
+  function pitched(w,d,h,mat,ov){ov=ov||.5;const s=new THREE.Shape();s.moveTo(-w/2-ov,0);s.lineTo(0,h);s.lineTo(w/2+ov,0);s.lineTo(w/2+ov-.25,-.08);s.lineTo(0,h-.3);s.lineTo(-w/2-ov+.25,-.08);s.lineTo(-w/2-ov,0);
+    const g=new THREE.ExtrudeGeometry(s,{depth:d+ov*2,bevelEnabled:false});g.translate(0,0,-(d+ov*2)/2);return new THREE.Mesh(g,mat)}
+  function awning(par,x,y,z,w,dp,a,b){const g=new THREE.Group();g.position.set(x,y,z);par.add(g);const m=new THREE.MeshStandardMaterial({map:stripeT(a,b,10),side:THREE.DoubleSide,roughness:.8});
+    const pl=new THREE.Mesh(new THREE.PlaneGeometry(w,dp),m);pl.rotation.x=-Math.PI/2+.55;pl.position.set(0,-dp*.25,dp*.42);pl.castShadow=true;g.add(pl);
+    for(let i=0;i<10;i++){const sc=new THREE.Mesh(new THREE.CircleGeometry(w/20,12,Math.PI,Math.PI),M(i%2?b:a,{side:THREE.DoubleSide}));sc.position.set(-w/2+w/20+i*w/10,-dp*.5,dp*.85);g.add(sc)}return g}
+  function sign(par,txt,bg,fg,x,y,z,w,sub){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,w*.31),new THREE.MeshStandardMaterial({map:signT(txt,bg,fg,sub),transparent:true,roughness:.6}));m.position.set(x,y,z);par.add(m);return m}
+  function chimney(par,x,y,z){add(new THREE.BoxGeometry(.8,1.8,.8),M("#ffffff",{map:plasterT("#e9b9a8")}),x,y,z,par);const st=[];for(let i=0;i<3;i++){const s=add(new THREE.SphereGeometry(.45-i*.06,10,8),M("#ffffff",{transparent:true,opacity:.7,roughness:1}),x,y+1.2+i*.7,z,par);s.castShadow=false;s.userData.base=y+1.2;s.userData.steam=i;anim.steam.push(s)}}
+  function lampPost(par,x,z,h){add(new THREE.CylinderGeometry(.08,.11,h||3.2,8),M("#fff4ea",{roughness:.5}),x,(h||3.2)/2,z,par);const l=add(new THREE.SphereGeometry(.3,12,10),G("#ffe1a6",.0),x,(h||3.2)+.15,z,par);add(new THREE.ConeGeometry(.34,.3,8),M("#f2a6bd"),x,(h||3.2)+.52,z,par);return l}
+  // ---- cottages ----
+  const wallCols=["#fff3e6","#ffe3e6","#fdebd8","#fff0f4"],roofCols=[["#f05b78","#c93a59"],["#f7a3bd","#d9789a"],["#ff8f7a","#d4644f"],["#e95c86","#b83a63"]];
+  function cottage(x,z,rot,v,s){const g=new THREE.Group();g.position.set(x,hgt(x,z),z);g.rotation.y=rot;g.scale.setScalar(s||1);scene.add(g);const W2=6,H=4.6,D=5;
+    add(new THREE.BoxGeometry(W2,H,D),M("#ffffff",{map:plasterT(wallCols[v%4])}),0,H/2,0,g);
+    add(new THREE.BoxGeometry(W2+.3,.5,D+.3),M("#e7c7b0"),0,.25,0,g);
+    if(v%3===2){const dome=berry(1,g,0,H+2,0);dome.scale.set(3.4,2.7,3.4);}
+    else{const rc=roofCols[v%4];const rf=pitched(W2,D,3.4,M("#ffffff",{map:shingleT(rc[0],rc[1])}));rf.position.y=H;rf.rotation.y=Math.PI/2;rf.castShadow=true;g.add(rf);
+      const gab=new THREE.Shape();gab.moveTo(-W2/2,0);gab.lineTo(0,3.2);gab.lineTo(W2/2,0);[-1,1].forEach(sd=>{const m=new THREE.Mesh(new THREE.ShapeGeometry(gab),M("#ffffff",{map:plasterT(wallCols[v%4]),side:THREE.DoubleSide}));m.position.set(0,H,sd*D/2);g.add(m)});
+      windowAt(g,0,H+1.2,D/2+.01,1.1,1.1,true,false);chimney(g,W2*.25,H+2.4,-D*.2)}
+    door(g,-1.2,D/2,1.3,2.5);windowAt(g,1.4,2.3,D/2,1.4,1.3,false,true);
+    [-1,1].forEach(sd=>windowAt(g,sd*(W2/2+.01),2.4,0,1.2,1.2,false,true).rotation.y=sd*Math.PI/2);
+    add(new THREE.BoxGeometry(1.8,.18,1.2),M("#e7c7b0"),-1.2,.09,D/2+.7,g);
+    for(let i=0;i<6;i++)add(new THREE.SphereGeometry(.42+rnd()*.2,10,8),M(["#a6d68f","#b9e09d"][i%2]),-W2/2-.5+rnd()*.4,.4,-D/2+i*1,g);
+    return g}
+  // ---- the village square + Fountain of Phrases ----
+  const HUB={x:0,z:0,top:0,r:11};
+  const plaza=add(new THREE.CircleGeometry(11.5,64),M("#ffffff",{map:cobbleT([7,7]),roughness:.95}),0,.03,0);plaza.rotation.x=-Math.PI/2;plaza.castShadow=false;
+  const ring=add(new THREE.TorusGeometry(11.5,.28,8,80),M("#f3d3c2"),0,.06,0);ring.rotation.x=Math.PI/2;
+  const fountain=new THREE.Group();scene.add(fountain);
+  {const stone=M("#ffffff",{map:plasterT("#fbeee8",[3,1])});
+   add(new THREE.CylinderGeometry(3.6,3.8,.9,40),stone,0,.45,0,fountain);
+   const water=add(new THREE.CircleGeometry(3.25,40),M("#a9dcf0",{emissive:"#8fd0ec",emissiveIntensity:.25,roughness:.08,metalness:.15}),0,.82,0,fountain);water.rotation.x=-Math.PI/2;water.userData.water=1;
+   add(new THREE.CylinderGeometry(.45,.7,2.4,16),stone,0,1.9,0,fountain);
+   add(new THREE.CylinderGeometry(1.7,.5,.6,32),stone,0,3.2,0,fountain);
+   const w2=add(new THREE.CircleGeometry(1.5,32),M("#a9dcf0",{emissive:"#8fd0ec",emissiveIntensity:.25,roughness:.08}),0,3.48,0,fountain);w2.rotation.x=-Math.PI/2;
+   berry(1.1,fountain,0,4.75,0,true);
+   for(let i=0;i<8;i++){const a=i/8*Math.PI*2;const j=add(new THREE.SphereGeometry(.13,8,6),G("#d7f3ff",.5),Math.cos(a)*1.5,3.6,Math.sin(a)*1.5,fountain);j.userData.a=a;anim.jets.push(j)}
+   for(let i=0;i<16;i++){const a=i/16*Math.PI*2;add(new THREE.SphereGeometry(.28,10,8),M(["#ff7aa2","#ffffff","#ffb3c7","#ff4f74"][i%4]),Math.cos(a)*3.95,.95,Math.sin(a)*3.95,fountain)}
+   fountain.traverse(o=>{if(o.isMesh){o.userData.k="fountain";clickObj.push(o)}});fountain.userData.k="fountain"}
+  // ---- regions ----
+  const REG={};
+  const pathM=M("#ffffff",{map:cobbleT([1,1]),roughness:.95});pathM.map.repeat.set(1,1);
+  function pathRibbon(curve,w){const n=90,pos=[],uv=[],idx=[],L=curve.getLength();for(let i=0;i<=n;i++){const t=i/n,p=curve.getPointAt(t),tg=curve.getTangentAt(t);const sd=new V3(-tg.z,0,tg.x).normalize();
+      const ww=w*(1+.08*Math.sin(t*20));[-1,1].forEach(s=>{const q=p.clone().addScaledVector(sd,s*ww/2);pos.push(q.x,.05+hgt(q.x,q.z),q.z);uv.push(s<0?0:1,t*L/w)});if(i<n){const a=i*2;idx.push(a,a+2,a+1,a+1,a+2,a+3)}}
+    const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+    const m=new THREE.Mesh(g,pathM);m.receiveShadow=true;scene.add(m);return m}
+  function gate(par){const g=new THREE.Group();par.add(g);const wm=M("#fffaf3");
+    [-1,1].forEach(s=>{add(new THREE.BoxGeometry(.5,3.4,.5),wm,s*2.6,1.7,0,g);add(new THREE.SphereGeometry(.34,10,8),wm,s*2.6,3.6,0,g);
+      for(let i=0;i<6;i++){const p=add(new THREE.BoxGeometry(.28,2.3,.12),wm,s*(.25+i*.4),1.25,0,g);add(new THREE.ConeGeometry(.2,.3,4),wm,s*(.25+i*.4),2.55,0,g)}
+      add(new THREE.BoxGeometry(2.4,.16,.14),wm,s*1.25,.7,0,g);add(new THREE.BoxGeometry(2.4,.16,.14),wm,s*1.25,1.9,0,g)});
+    const bow=M("#ff5b84",{roughness:.55});[-1,1].forEach(s=>{const l=add(new THREE.SphereGeometry(.42,12,10),bow,s*.45,1.55,.2,g);l.scale.set(1.2,.7,.35)});add(new THREE.SphereGeometry(.2,10,8),bow,0,1.55,.25,g);
+    const hs=new THREE.Shape();hs.moveTo(0,-.35);hs.bezierCurveTo(-.5,0,-.35,.4,0,.18);hs.bezierCurveTo(.35,.4,.5,0,0,-.35);const lk=add(new THREE.ExtrudeGeometry(hs,{depth:.12,bevelEnabled:true,bevelSize:.04,bevelThickness:.04,bevelSegments:2}),M("#f2c46d",{metalness:.6,roughness:.3}),0,1.05,.24,g);
+    return g}
+  function building(p,g){const k=p.k;
+    if(k==="runway"){ // The Flower Garden: rose arches, gazebo, flower beds, topiaries
+      const wm=M("#fffaf3");
+      for(let i=0;i<5;i++){const z=1+i*2.1;const ar=add(new THREE.TorusGeometry(1.7,.12,8,28,Math.PI),wm,0,0,z,g);for(let j=0;j<11;j++){const a=j/10*Math.PI;add(new THREE.SphereGeometry(.24,8,6),M(j%3?"#ff6f95":"#ffffff"),Math.cos(a)*1.7,Math.sin(a)*1.7,z+(rnd()-.5)*.2,g);add(new THREE.SphereGeometry(.2,8,6),leafM,Math.cos(a+.15)*1.75,Math.sin(a+.15)*1.75,z-.1,g)}}
+      add(new THREE.BoxGeometry(2.4,.06,11),M("#ffffff",{map:cobbleT([1,4])}),0,.05,5.5,g);
+      const gz=new THREE.Group();gz.position.set(0,0,-4.5);g.add(gz);add(new THREE.CylinderGeometry(3.4,3.6,.5,8),M("#f3e2d6"),0,.25,0,gz);
+      for(let i=0;i<8;i++){const a=i/8*Math.PI*2;add(new THREE.CylinderGeometry(.14,.14,3.4,8),wm,Math.cos(a)*3,2.2,Math.sin(a)*3,gz)}
+      const dome=add(new THREE.SphereGeometry(3.6,24,12,0,Math.PI*2,0,Math.PI/2),M("#ffffff",{map:shingleT("#f7a3bd","#d9789a",[6,2])}),0,3.9,0,gz);dome.scale.y=.7;berry(.55,gz,0,6.7,0);
+      [[-5,-1],[5,-1],[-5,4],[5,4],[-5,9],[5,9]].forEach(([x,z],i)=>{add(new THREE.BoxGeometry(3,.5,3.6),M("#c99a7a"),x,.25,z,g);for(let j=0;j<14;j++)add(new THREE.SphereGeometry(.22,8,6),M(["#ff4f74","#ffd1dc","#ffffff","#ffb86b","#ff8fb1"][(i+j)%5]),x-1.2+rnd()*2.4,.65+rnd()*.2,z-1.5+rnd()*3,g)});
+      [[-3.4,-8],[3.4,-8]].forEach(([x,z])=>{add(new THREE.CylinderGeometry(.15,.2,1,6),M("#9a7462"),x,.5,z,g);const t=add(new THREE.SphereGeometry(1,16,12),M("#a6d68f"),x,1.8,z,g);t.scale.set(1,1.15,1);add(new THREE.SphereGeometry(.7,16,12),M("#b9e09d"),x,3.1,z,g)});
+      sign(g,"The Flower Garden","#ff7aa2","#fffaf3",0,3.1,-.2,4.2,"WALK & POISE")}
+    else if(k==="salon"){ // Berry Café
+      add(new THREE.BoxGeometry(9,5,6),M("#ffffff",{map:plasterT("#fff1f4")}),0,2.5,-1,g);add(new THREE.BoxGeometry(9.3,.5,6.3),M("#e7c7b0"),0,.25,-1,g);
+      const rf=pitched(9,6,3.4,M("#ffffff",{map:shingleT("#f05b78","#c93a59",[4,3])}));rf.position.set(0,5,-1);g.add(rf);
+      const gab=new THREE.Shape();gab.moveTo(-4.5,0);gab.lineTo(0,3.2);gab.lineTo(4.5,0);const gm=new THREE.Mesh(new THREE.ShapeGeometry(gab),M("#ffffff",{map:plasterT("#fff1f4")}));gm.position.set(0,5,2.01);g.add(gm);
+      windowAt(g,0,6.2,2.02,1.2,1.2,true);door(g,0,2.01,1.5,2.7);windowAt(g,-2.8,2.4,2.01,2.2,1.8,false,true);windowAt(g,2.8,2.4,2.01,2.2,1.8,false,true);
+      awning(g,0,4.1,2.05,8.4,2,"#ff6f95","#fffaf3");sign(g,"Berry Café","#fffaf3","#e2456d",0,5.55,2.06,4.6);
+      berry(.9,g,3.6,9,-1);chimney(g,-2.4,7.4,-1.8);
+      for(let i=0;i<3;i++){const x=-4.5+i*4.5,z=6;add(new THREE.CylinderGeometry(.9,.9,.1,20),M("#fffaf3"),x,1.25,z,g);add(new THREE.CylinderGeometry(.08,.12,1.2,8),M("#c98f6f"),x,.6,z,g);
+        add(new THREE.CylinderGeometry(.04,.04,2.6,6),M("#fffaf3"),x,2.5,z,g);const u=add(new THREE.ConeGeometry(1.9,.9,16,1,true),new THREE.MeshStandardMaterial({map:stripeT("#ff8fb1","#fffaf3",16),side:THREE.DoubleSide,roughness:.8}),x,3.9,z,g);
+        add(new THREE.CylinderGeometry(.13,.1,.22,10),M("#ffffff"),x+.3,1.42,z,g);add(new THREE.CylinderGeometry(.13,.1,.22,10),M("#ffc2d6"),x-.3,1.42,z+.2,g);
+        [-1,1].forEach(s=>{add(new THREE.BoxGeometry(.6,.08,.6),M("#e2456d"),x+s*1.3,.75,z,g);add(new THREE.BoxGeometry(.6,.8,.08),M("#e2456d"),x+s*1.55,1.1,z,g).rotation.y=Math.PI/2})}
+      for(let i=0;i<3;i++){const s=add(new THREE.SphereGeometry(.3-i*.05,8,6),M("#ffffff",{transparent:true,opacity:.7}),-4.5+.3,1.7+i*.5,6,g);s.castShadow=false;s.userData.base=1.7;s.userData.steam=i;anim.steam.push(s)}}
+    else if(k==="mirror"){ // The Cozy Bakery: a giant cupcake on the roof
+      add(new THREE.CylinderGeometry(4,4.2,5,28),M("#ffffff",{map:plasterT("#fdebd8",[4,2])}),0,2.5,-1,g);add(new THREE.CylinderGeometry(4.4,4.4,.5,28),M("#e7c7b0"),0,.25,-1,g);
+      const wrap=add(new THREE.CylinderGeometry(4.3,3.8,2,28,1,true),new THREE.MeshStandardMaterial({map:stripeT("#ffb3c7","#ffd7e2",28),side:THREE.DoubleSide,roughness:.7}),0,6,-1,g);
+      [0,1,2].forEach(i=>{const f=add(new THREE.TorusGeometry(3.9-i*1.15,.85-i*.1,14,32),M("#fff4f7",{roughness:.55}),0,7.3+i*1.05,-1,g);f.rotation.x=Math.PI/2});add(new THREE.SphereGeometry(.9,16,12),M("#fff4f7"),0,9.9,-1,g);
+      berry(1,g,0,11.3,-1);for(let i=0;i<24;i++){const a=rnd()*6.28,r=rnd()*3.2;add(new THREE.BoxGeometry(.08,.25,.08),M(["#ff6f95","#ffd36b","#8fd0ec","#b8e0a0"][i%4]),Math.cos(a)*r,8.1+rnd()*1.4,-1+Math.sin(a)*r,g).rotation.set(rnd()*3,rnd()*3,0)}
+      door(g,0,2.95,1.5,2.7);windowAt(g,-2.4,2.5,2.4,1.6,1.6,false,true).rotation.y=-.6;windowAt(g,2.4,2.5,2.4,1.6,1.6,false,true).rotation.y=.6;
+      awning(g,0,4.4,3.05,4,1.6,"#e2456d","#fffaf3");sign(g,"The Cozy Bakery","#e2456d","#fffaf3",0,5.4,3.25,4.6,"REVIEW & WORDS");chimney(g,2.6,6.5,-3);
+      [[-3,4.5],[3,4.5]].forEach(([x,z])=>{add(new THREE.CylinderGeometry(.7,.55,.5,16),M("#c98f6f"),x,.25,z,g);for(let i=0;i<4;i++){const b=add(new THREE.SphereGeometry(.32,10,8),M("#e7a76a"),x-.3+i*.2,.6,z+(i%2)*.2,g);b.scale.set(1.5,.7,.8)}})}
+    else if(k==="icons"){ // The Storybook Library: walls of giant books
+      const covers=["#e2456d","#ffb3c7","#9fd7b8","#f2c46d","#c5a3e8","#ff8f7a","#fff3e6"],pages=M("#fff8ec");
+      let y=0;for(let r=0;r<4;r++){const h=1.4+rnd()*.5;let x=-5;while(x<5){const w=.7+rnd()*.6;const b=add(new THREE.BoxGeometry(w,h,6),M(covers[Math.floor(rnd()*7)]),x+w/2,y+h/2,-1,g);add(new THREE.BoxGeometry(w-.12,h-.16,.08),pages,x+w/2,y+h/2,2.02,g);add(new THREE.BoxGeometry(w-.1,.08,.1),M("#f2c46d",{metalness:.4}),x+w/2,y+h*.75,2.05,g);x+=w}y+=h}
+      [-1,1].forEach(s=>{const pg=add(new THREE.BoxGeometry(6.2,.25,7),M("#fff8ec"),s*2.9,y+1.3,-1,g);pg.rotation.z=-s*.42;const cv2=add(new THREE.BoxGeometry(6.4,.12,7.2),M("#c93a59"),s*2.95,y+1.12,-1,g);cv2.rotation.z=-s*.42});
+      add(new THREE.CylinderGeometry(.12,.12,7,8),M("#e2456d"),0,y+.1,-1,g).rotation.x=Math.PI/2;
+      door(g,0,2.1,1.6,2.8);windowAt(g,-3,y-1.6,2.1,1.2,1.2,true);windowAt(g,3,y-1.6,2.1,1.2,1.2,true);
+      sign(g,"Storybook Library","#c5a3e8","#fffaf3",0,y-.2+1.2,2.3,5,"FEMININE ICONS");
+      [[-4,5],[4,5]].forEach(([x,z])=>{add(new THREE.BoxGeometry(2.6,.2,.9),M("#c98f6f"),x,.9,z,g);[-1,1].forEach(s=>add(new THREE.BoxGeometry(.15,.9,.8),M("#c98f6f"),x+s*1.1,.45,z,g));for(let i=0;i<3;i++)add(new THREE.BoxGeometry(.5,.12,.7),M(covers[i+2]),x-.5+i*.5,1.07+i*.12,z,g)})}
+    else{ // The Pink Learning Academy: columns, clock tower, strawberry dome
+      const pinkW=M("#ffffff",{map:plasterT("#ffd9e3",[3,2])}),white=M("#fffaf3");
+      add(new THREE.BoxGeometry(12,6,6),pinkW,0,3,-2,g);add(new THREE.BoxGeometry(12.6,.6,6.6),white,0,6.3,-2,g);
+      for(let i=0;i<3;i++)add(new THREE.BoxGeometry(8-i*.6,.35,2.4-i*.5),M("#f3e2d6"),0,.17+i*.35,2.4-i*.3,g);
+      for(let i=0;i<6;i++){const x=-3.75+i*1.5;add(new THREE.CylinderGeometry(.28,.32,5,14),white,x,3.4,1.6,g);add(new THREE.BoxGeometry(.8,.3,.8),white,x,.95,1.6,g);add(new THREE.BoxGeometry(.8,.3,.8),white,x,5.95,1.6,g)}
+      const ped=new THREE.Shape();ped.moveTo(-4.8,0);ped.lineTo(0,2.2);ped.lineTo(4.8,0);const pm2=add(new THREE.ExtrudeGeometry(ped,{depth:1,bevelEnabled:false}),pinkW,0,6.1,1.1,g);
+      add(new THREE.BoxGeometry(3.2,5,3.2),pinkW,0,9,-2.5,g);
+      const clk=new THREE.Mesh(new THREE.CircleGeometry(1.1,32),new THREE.MeshStandardMaterial({map:tex(128,128,(x)=>{x.fillStyle="#fffaf3";x.beginPath();x.arc(64,64,62,0,7);x.fill();x.strokeStyle="#c93a59";x.lineWidth=6;x.stroke();x.fillStyle="#c93a59";for(let i=0;i<12;i++){const a=i/12*6.28;x.beginPath();x.arc(64+Math.cos(a)*50,64+Math.sin(a)*50,4,0,7);x.fill()}x.lineWidth=5;x.beginPath();x.moveTo(64,64);x.lineTo(64,28);x.moveTo(64,64);x.lineTo(90,70);x.stroke()}),roughness:.5}));clk.position.set(0,10,-.88);g.add(clk);
+      const dm=add(new THREE.SphereGeometry(2.1,24,14,0,Math.PI*2,0,Math.PI/2),berryM,0,11.5,-2.5,g);for(let i=0;i<6;i++){const l=add(leafG,leafM,0,13.5,-2.5,g);l.rotation.set(-.3,i/6*Math.PI*2,0);l.scale.set(2,.6,2)}
+      add(new THREE.CylinderGeometry(.05,.05,2.2,6),white,0,14.6,-2.5,g);const fl=add(new THREE.PlaneGeometry(1.2,.7),M("#ff6f95",{side:THREE.DoubleSide}),.62,15.2,-2.5,g);anim.flags.push(fl);
+      [-4.5,-1.5,1.5,4.5].forEach(x=>windowAt(g,x,3.5,1.01,1,2,false));door(g,0,1.02,1.8,3.2);
+      sign(g,"Pink Learning Academy","#e2456d","#fffaf3",0,7.1,1.7,5.6,"ETIQUETTE & ELEGANCE");
+      [-6.5,6.5].forEach(x=>{for(let i=0;i<4;i++){const h=add(new THREE.SphereGeometry(.8,12,10),M("#a6d68f"),x,.7,3-i*1.6,g);h.scale.set(1,.9,1)}})}
+  }
+  const regionLamps=[];
+  PLACES.forEach((p,i)=>{const ip=new V3(p.p[0],0,p.p[1]);const toHub=new V3(-p.p[0],0,-p.p[1]).normalize(),side=new V3(-toHub.z,0,toHub.x);
+    const bg=new THREE.Group();const bpos=ip.clone().addScaledVector(toHub,-2);bg.position.copy(bpos);bg.lookAt(bpos.x+toHub.x,0,bpos.z+toHub.z);scene.add(bg);bg.userData.k=p.k;placeObj.push(bg);building(p,bg);
+    // a cosy lawn under each place
+    const lawn=add(new THREE.CircleGeometry(p.r,48),M(p.grass,{roughness:1}),ip.x,.02,ip.z);lawn.rotation.x=-Math.PI/2;lawn.castShadow=false;
+    const stand=ip.clone().addScaledVector(toHub,7.5);
+    const A=toHub.clone().multiplyScalar(-(HUB.r-.6)),mid=A.clone().lerp(stand,.5).addScaledVector(side,(i%2?1:-1)*4);
+    const curve=new THREE.CatmullRomCurve3([A,A.clone().lerp(mid,.5).addScaledVector(side,(i%2?1:-1)*1),mid,stand.clone().lerp(mid,.35),stand],false,"centripetal");
+    pathRibbon(curve,3.4);
+    const walk=[];for(let j=0;j<=16;j++)walk.push(curve.getPointAt(j/16).setY(0));
+    // path lamps (lit once the place is open)
+    const plamps=[];for(let j=1;j<4;j++){const t=j/4,q=curve.getPointAt(t),tg=curve.getTangentAt(t),sd=new V3(-tg.z,0,tg.x).normalize().multiplyScalar(j%2?2.4:-2.4);plamps.push(lampPost(scene,q.x+sd.x,q.z+sd.z,3))}
+    // progress lanterns around the place
+    const lamps=[];for(let j=0;j<6;j++){const a=Math.atan2(p.p[1],p.p[0])+Math.PI*(.3+j/6*1.4);const x=p.p[0]+Math.cos(a)*(p.r-1),z=p.p[1]+Math.sin(a)*(p.r-1);lamps.push(lampPost(scene,x,z,2.6))}
+    // a closed garden gate with a ribbon until the place opens
+    const gp=curve.getPointAt(.86);const gw=new THREE.Group();gw.position.set(gp.x,0,gp.z);gw.lookAt(gp.x+toHub.x,0,gp.z+toHub.z);scene.add(gw);gate(gw);
+    const rune=new THREE.Group();rune.position.set(ip.x,13,ip.z);scene.add(rune);{const hs=new THREE.Shape();hs.moveTo(0,-.9);hs.bezierCurveTo(-1.3,0,-.9,1,0,.45);hs.bezierCurveTo(.9,1,1.3,0,0,-.9);
+      add(new THREE.ExtrudeGeometry(hs,{depth:.3,bevelEnabled:true,bevelSize:.08,bevelThickness:.08,bevelSegments:3}),G("#ff8fb1",.5),0,0,0,rune);add(new THREE.TorusGeometry(.35,.1,8,16,Math.PI),M("#f2c46d",{metalness:.6,roughness:.3}),0,.6,.15,rune)}
+    const anchors=[];for(let j=0;j<6;j++){const a=rnd()*6.28,rr=p.r*(.55+rnd()*.3);anchors.push(new V3(p.p[0]+Math.cos(a)*rr,1.6,p.p[1]+Math.sin(a)*rr))}
+    REG[p.k]={p,ip,top:0,dir:toHub,stand,br:{walk,planks:[],lamps:plamps},lamps,veil:gw,rune,bg,anchors,curve,shown:null}});
+  // ---- cottages round the square, between the paths ----
+  {const angs=PLACES.map(p=>Math.atan2(p.p[1],p.p[0])).sort((a,b)=>a-b);let v=0;
+    angs.forEach((a,i)=>{const b=i<angs.length-1?angs[i+1]:angs[0]+Math.PI*2;const gap=b-a;const n=gap>1.6?2:1;for(let j=0;j<n;j++){const t=a+gap*(j+1)/(n+1),r=25+(v%2)*3;const x=Math.cos(t)*r,z=Math.sin(t)*r;cottage(x,z,Math.atan2(-x,-z),v++,1)}});
+    // a few more cottages further out
+    for(let i=0;i<7;i++){const a=rnd()*6.28,r=48+rnd()*14;const x=Math.cos(a)*r,z=Math.sin(a)*r;if(PLACES.some(p=>Math.hypot(x-p.p[0],z-p.p[1])<p.r+8))continue;cottage(x,z,Math.atan2(-x,-z),v++,.9)}}
+  // lamp posts + bunting round the square
+  const sqLamps=[];for(let i=0;i<10;i++){const a=i/10*Math.PI*2+.31;sqLamps.push([Math.cos(a)*12.2,Math.sin(a)*12.2]);const l=lampPost(scene,Math.cos(a)*12.2,Math.sin(a)*12.2,3.6);l.material.emissiveIntensity=1.2;anim.lamps.push(l)}
+  {const fc=["#ff6f95","#fffaf3","#e2456d","#9fd7b8","#ffd36b"];const tri=new THREE.BufferGeometry();tri.setAttribute("position",new THREE.Float32BufferAttribute([-.25,0,0,.25,0,0,0,-.55,0],3));tri.computeVertexNormals();
+    sqLamps.forEach((a,i)=>{const b=sqLamps[(i+1)%sqLamps.length];const A=new V3(a[0],3.5,a[1]),B=new V3(b[0],3.5,b[1]);const n=9;
+      const pts=[];for(let j=0;j<=n;j++){const t=j/n,p=A.clone().lerp(B,t);p.y-=Math.sin(t*Math.PI)*.7;pts.push(p)}add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),20,.02,4),M("#fffaf3"),0,0,0).castShadow=false;
+      for(let j=1;j<n;j++){const f=new THREE.Mesh(tri,M(fc[(i+j)%5],{side:THREE.DoubleSide}));f.position.copy(pts[j]);f.lookAt(pts[j].x+(B.z-A.z),pts[j].y,pts[j].z-(B.x-A.x));scene.add(f);anim.flags.push(f)}})}
+  // ---- strawberry fields, trees, flowers, fences, a windmill ----
+  const avoid=(x,z,m)=>Math.hypot(x,z)<26+(m||0)||PLACES.some(p=>Math.hypot(x-p.p[0],z-p.p[1])<p.r+3+(m||0))||Object.values(REG).some(r=>r.br.walk.some(q=>Math.hypot(x-q.x,z-q.z)<4+(m||0)));
+  const FIELDS=[];
+  {const bushG=new THREE.SphereGeometry(.55,10,8),bm=M("#8fcd7d",{roughness:.9}),fb=[],fr=[];
+    [[-6,40,0],[44,-22,.6],[-46,-4,1.2],[30,28,-.4],[-14,-44,.3]].forEach(([cx,cz,rot])=>{if(avoid(cx,cz,-4))return;FIELDS.push([cx,cz]);for(let r=0;r<6;r++)for(let c=0;c<9;c++){const lx=(c-4)*1.5,lz=(r-2.5)*2.2;const x=cx+lx*Math.cos(rot)-lz*Math.sin(rot),z=cz+lx*Math.sin(rot)+lz*Math.cos(rot);if(avoid(x,z,-3))continue;fb.push([x,z]);for(let k=0;k<3;k++)fr.push([x+(rnd()-.5)*.8,.25+rnd()*.3,z+(rnd()-.5)*.8])}});
+    const bi=new THREE.InstancedMesh(bushG,bm,fb.length),m4=new THREE.Matrix4(),q=new THREE.Quaternion(),s=new V3(),p=new V3();fb.forEach(([x,z],i)=>{m4.compose(p.set(x,.3,z),q,s.set(1,.6,1));bi.setMatrixAt(i,m4)});bi.castShadow=bi.receiveShadow=true;scene.add(bi);
+    const ri=new THREE.InstancedMesh(berryG,berryM,fr.length);const e=new THREE.Euler();fr.forEach(([x,y,z],i)=>{m4.compose(p.set(x,y,z),q.setFromEuler(e.set(Math.PI+(rnd()-.5)*.6,rnd()*6,0)),s.setScalar(.2+rnd()*.06));ri.setMatrixAt(i,m4)});ri.castShadow=true;scene.add(ri)}
+  // a soft breeze: tree crowns and flowers sway gently (done on the graphics card, costs nothing)
+  const WIND={value:0};
+  const breeze=(m,amp,key)=>{m.onBeforeCompile=sh=>{sh.uniforms.wT=WIND;sh.vertexShader="uniform float wT;\n"+sh.vertexShader.replace("#include <begin_vertex>",
+    "#include <begin_vertex>\n#ifdef USE_INSTANCING\nvec3 ip=instanceMatrix[3].xyz;float ph=ip.x*.13+ip.z*.17;float sw=sin(wT*1.1+ph)*.6+sin(wT*2.3+ph*1.7)*.4;transformed.x+=sw*"+amp+"*(position.y+.5);transformed.z+=cos(wT*.9+ph)*"+amp+"*.6*(position.y+.5);\n#endif")};m.customProgramCacheKey=()=>key;return m};
+  {const n=150,tr=new THREE.InstancedMesh(new THREE.CylinderGeometry(.2,.32,2.2,7),M("#a17a64"),n),cn=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.5,2),breeze(M("#ffffff",{roughness:.9}),".05","crown"),n*2);
+    const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),sc=new V3(),ps=new V3(),c=new THREE.Color();let k=0,i=0;const pal=["#ffc4d6","#ffe3ec","#a9d59a","#ffd9c2","#f7a8c4","#bfe3a8"];
+    for(let t=0;t<900&&i<n;t++){const a=rnd()*6.28,r=28+rnd()*120;const x=Math.cos(a)*r,z=Math.sin(a)*r;if(avoid(x,z,2)||FIELDS.some(([fx,fz])=>Math.hypot(x-fx,z-fz)<10))continue;const s=.8+rnd()*.7,y=hgt(x,z);
+      m4.compose(ps.set(x,y+1.1*s,z),q,sc.set(s,s,s));tr.setMatrixAt(i,m4);const col=pal[i%6];
+      m4.compose(ps.set(x,y+3*s,z),q,sc.set(s*1.15,s,s*1.15));cn.setMatrixAt(k,m4);cn.setColorAt(k++,c.set(col).convertSRGBToLinear());
+      m4.compose(ps.set(x+.5*s,y+3.9*s,z-.3*s),q,sc.set(s*.75,s*.7,s*.75));cn.setMatrixAt(k,m4);cn.setColorAt(k++,c.set(col).offsetHSL(0,0,.04).convertSRGBToLinear());i++}
+    tr.count=i;cn.count=k;tr.castShadow=cn.castShadow=true;tr.receiveShadow=cn.receiveShadow=true;scene.add(tr,cn)}
+  {const n=1800,fg=new THREE.IcosahedronGeometry(.16,0),fm=new THREE.InstancedMesh(fg,breeze(M("#ffffff",{roughness:.8}),".25","flower"),n),m4=new THREE.Matrix4(),q=new THREE.Quaternion(),s=new V3(),p=new V3(),c=new THREE.Color();let i=0;
+    const pal=["#ff7aa2","#ffffff","#ffd1dc","#ff4f74","#ffcf6b","#e9c8ff"];for(let t=0;t<6000&&i<n;t++){const a=rnd()*6.28,r=12+Math.sqrt(rnd())*110;const x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x,z)<12.5||Object.values(REG).some(rg=>rg.br.walk.some(w=>Math.hypot(x-w.x,z-w.z)<2.3)))continue;
+      m4.compose(p.set(x,hgt(x,z)+.18,z),q,s.setScalar(.7+rnd()*.7));fm.setMatrixAt(i,m4);fm.setColorAt(i++,c.set(pal[i%6]).convertSRGBToLinear())}fm.count=i;scene.add(fm)}
+  {const wm=M("#fffaf3"),pk=new THREE.InstancedMesh(new THREE.BoxGeometry(.18,1,.1),wm,900),m4=new THREE.Matrix4(),q=new THREE.Quaternion(),s=new V3(1,1,1),p=new V3();let i=0;
+    FIELDS.forEach(([cx,cz])=>{const R2=11;for(let j=0;j<120&&i<900;j++){const a=j/120*Math.PI*2;const x=cx+Math.cos(a)*R2,z=cz+Math.sin(a)*R2*.8;if(avoid(x,z,-2.5))continue;m4.compose(p.set(x,.5,z),q.setFromAxisAngle(new V3(0,1,0),-a),s);pk.setMatrixAt(i++,m4)}});pk.count=i;pk.castShadow=true;scene.add(pk)}
+  {const f=FIELDS[0]||[-30,40];const wx=f[0]+12,wz=f[1]+6;if(!avoid(wx,wz,-6)){const g=new THREE.Group();g.position.set(wx,0,wz);g.rotation.y=Math.atan2(-wx,-wz);scene.add(g);
+    add(new THREE.CylinderGeometry(1.6,2.4,7,10),M("#ffffff",{map:plasterT("#fff3e6")}),0,3.5,0,g);add(new THREE.ConeGeometry(2.2,2.4,10),M("#ffffff",{map:shingleT("#f05b78","#c93a59",[4,2])}),0,8.2,0,g);door(g,0,2.1,1,1.9);
+    const hubW=new THREE.Group();hubW.position.set(0,6.5,1.9);g.add(hubW);add(new THREE.SphereGeometry(.35,10,8),M("#f2c46d"),0,0,.1,hubW);for(let i=0;i<4;i++){const arm=new THREE.Group();arm.rotation.z=i/4*Math.PI*2;hubW.add(arm);add(new THREE.BoxGeometry(.3,4.2,.08),M("#fffaf3"),0,2.2,0,arm);add(new THREE.BoxGeometry(1.1,3,.04),M("#ffb3c7"),.6,2.6,0,arm)}
+    hubW.userData.spin=1;anim.spin.push(hubW)}}
+  // ---- clouds, butterflies, drifting petals ----
+  const clouds=[];const cm=M("#ffffff",{emissive:"#ffeef2",emissiveIntensity:.25,roughness:1});
+  for(let i=0;i<26;i++){const g=new THREE.Group();const a=rnd()*6.28,r=60+rnd()*200;g.position.set(Math.cos(a)*r,45+rnd()*35,Math.sin(a)*r);
+    for(let j=0;j<6;j++){const s=new THREE.Mesh(new THREE.IcosahedronGeometry(3+rnd()*4,2),cm);s.position.set((rnd()-.5)*14,(rnd()-.3)*2.5,(rnd()-.5)*6);s.scale.y=.75;g.add(s)}scene.add(g);clouds.push(g)}
+  const bflyT=tex(64,64,(x)=>{const g=x.createRadialGradient(20,30,2,20,30,26);g.addColorStop(0,"#fff4f8");g.addColorStop(.5,"#ff9ec0");g.addColorStop(1,"#e2456d");x.fillStyle=g;x.beginPath();x.ellipse(22,24,20,16,-.4,0,7);x.fill();x.beginPath();x.ellipse(22,46,14,11,.4,0,7);x.fill()});
+  for(let i=0;i<22;i++){const g=new THREE.Group();const a=rnd()*6.28,r=14+rnd()*55;g.position.set(Math.cos(a)*r,1.5+rnd()*2,Math.sin(a)*r);scene.add(g);
+    [-1,1].forEach(s=>{const w=new THREE.Mesh(new THREE.PlaneGeometry(.6,.6),new THREE.MeshBasicMaterial({map:bflyT,transparent:true,side:THREE.DoubleSide,depthWrite:false}));w.position.x=s*.3;w.scale.x=-s;const pv=new THREE.Group();pv.add(w);g.add(pv)});
+    anim.bfly.push({g,a,r,o:rnd()*6,h:g.position.y,sp:.15+rnd()*.2})}
+  const ffN=220,ffG=new THREE.BufferGeometry(),ffP=new Float32Array(ffN*3),ffS=[];for(let i=0;i<ffN;i++){const a=rnd()*6.28,r=rnd()*60;ffS.push([Math.cos(a)*r,rnd()*14,Math.sin(a)*r,rnd()*6.28])}
+  ffG.setAttribute("position",new THREE.BufferAttribute(ffP,3));
+  const glowTex=(()=>{const c=document.createElement("canvas");c.width=c.height=64;const x=c.getContext("2d");const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,"rgba(255,250,240,1)");g.addColorStop(.25,"rgba(255,210,225,.75)");g.addColorStop(1,"rgba(255,180,200,0)");x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+  const petT=tex(32,32,(x)=>{x.fillStyle="#ffc2d6";x.beginPath();x.ellipse(16,16,12,7,.6,0,7);x.fill()});
+  const ff=new THREE.Points(ffG,new THREE.PointsMaterial({map:petT,size:.5,transparent:true,depthWrite:false}));scene.add(ff);
+  // ---- golden strawberries to find (collectibles) ----
+  const starMeshes=[];
+  function drawStars(){starMeshes.forEach(m=>scene.remove(m));starMeshes.length=0;
+    (S.stars&&S.stars.act||[]).forEach((st,i)=>{const r=REG[st.k],a=r?r.anchors[st.i%r.anchors.length]:new V3(st.x||0,1.6,st.z||6);
+      const g=new THREE.Group();g.position.copy(a);const c=berry(.55,g,0,0,0,true);c.traverse(o=>{if(o.isMesh)o.material=o.material===leafM?leafM:new THREE.MeshStandardMaterial({color:LC("#ffd86b"),emissive:LC("#ffb43a"),emissiveIntensity:.6,metalness:.5,roughness:.3})});
+      const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:LC("#ffe7a0"),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));halo.scale.set(3,3,1);g.add(halo);
+      g.userData.star=i;c.traverse(o=>o.userData.star=i);scene.add(g);starMeshes.push(g)})}
+  W.drawStars=drawStars;
+  // ---- region state: gates open, path lamps light, lanterns glow with progress ----
+  W.refresh=()=>{PLACES.forEach(p=>{const r=REG[p.k];if(!r)return;const open=regionOpen(p.k),pr=regionProg(p.k);
+      if(r.shown===false&&open){r.veil.traverse(o=>{if(o.isMesh)o.userData.fall=1});r.openT=performance.now()}else r.veil.visible=!open;
+      r.rune.visible=!open;r.br.lamps.forEach(l=>{l.material.emissiveIntensity=open?1.3:0});
+      r.shown=open;const lit=Math.round(pr*r.lamps.length);r.lamps.forEach((l,i)=>{l.material.emissiveIntensity=i<lit?1.5:0;l.material.color.copy(LC(i<lit?"#ffe1a6":"#d9cfd6"))})});
+    drawStars();drawTags()};
+  W.regions=REG;
+  // ---- Valentina (built from scratch in characters.js) ----
+  const diva=new THREE.Group();scene.add(diva);
+  {const rt=tex(128,128,(x)=>{const g=x.createRadialGradient(64,64,30,64,64,62);g.addColorStop(0,"rgba(255,160,195,0)");g.addColorStop(.55,"rgba(255,150,190,.85)");g.addColorStop(.75,"rgba(255,255,255,.95)");g.addColorStop(1,"rgba(255,200,220,0)");x.fillStyle=g;x.fillRect(0,0,128,128)});
+   const ring=new THREE.Mesh(new THREE.PlaneGeometry(2.6,2.6),new THREE.MeshBasicMaterial({map:rt,transparent:true,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.12;diva.add(ring);anim.you=ring}
+  const VCH=null; /* no on-screen character: the visitor explores in first person */if(VCH){diva.add(VCH.group);VCH.group.traverse(o=>{if(o.isMesh)o.castShadow=true})}
+  diva.scale.setScalar(1.3);
+  if(VCH){const url=VCH.portrait();if(url){VAL=`<img class="face" src="${url}" alt="Valentina" style="border-radius:50%;object-fit:cover">`;["iface","bface"].forEach(i=>{const el=document.getElementById(i);if(el)el.innerHTML=VAL});document.querySelectorAll(".say .face").forEach(f=>f.outerHTML=VAL)}}
+  diva.position.set(0,0,8);diva.userData.look=0;
+  // ---- Lumi ----
+  const lumi=new THREE.Group();scene.add(lumi);lumi.position.set(1.5,0,8);
+  const LCH=null;if(LCH){lumi.add(LCH.group);lumi.scale.setScalar(1.15);W.lumiFace=`<img class="face" src="${LCH.portrait()}" alt="Lumi" style="border-radius:50%">`}
+
+  // ---- movement: walk the garden paths; flutter over the rooftops between places ----
+  const walk={on:false,cb:null,pose:0,fly:false,curve:null,u:0,L:1,dest:null};
+  W.loc="hub";const HUBSTAND=new V3(0,0,7.2);
+  const hubPoint=r=>r.br.walk[0].clone();
+  const ringPts=(p0,p1)=>{const a0=Math.atan2(p0.z,p0.x),a1=Math.atan2(p1.z,p1.x);let d=a1-a0;d=Math.atan2(Math.sin(d),Math.cos(d));const n=Math.ceil(Math.abs(d)/.45),out=[];for(let i=1;i<n;i++){const a=a0+d*i/n;out.push(new V3(Math.cos(a)*7.8,0,Math.sin(a)*7.8))}return out};
+  function startPath(pts,fly,cb,lookAt){walk.curve=new THREE.CatmullRomCurve3(pts,false,"centripetal");walk.L=walk.curve.getLength();walk.u=0;walk.on=walk.L>.3;walk.fly=fly;walk.cb=cb;walk.lookAt=lookAt;walk.pose=0;if(!walk.on){cb&&cb()}}
+  W.goTo=(k,cb)=>{const r=REG[k];if(!r){cb&&cb();return}const pos=diva.position.clone(),dst=r.stand.clone();
+    if(W.loc===k&&pos.distanceTo(dst)<1.2){diva.userData.look=Math.atan2(r.ip.x-pos.x,r.ip.z-pos.z);cb&&cb();return}
+    let pts=[pos],fly=false;
+    if(W.loc!=="hub"&&W.loc!==k){fly=true;const m=pos.clone().lerp(dst,.5);m.y=16;pts.push(pos.clone().setY(4),m,dst.clone().setY(4),dst)}
+    else if(W.loc==="hub"){ringPts(pos,hubPoint(r)).forEach(q=>pts.push(q));r.br.walk.forEach(p=>pts.push(p.clone()))}
+    else pts.push(dst);
+    W.loc=k;faceAz(k);startPath(pts,fly,cb,r.ip);W.say(fly?["Hold on, darling: we flutter over the rooftops!","Up we go, over the strawberry fields!"][Math.random()*2|0]:["Follow me, darling.","Down the garden path we go…","Chin up, shoulders back. Let's go!"][Math.random()*3|0],2400,"Valentina")};
+  W.tp=k=>{const r=REG[k];if(!r)return;diva.position.copy(r.stand);W.loc=k;diva.userData.look=Math.atan2(r.ip.x-r.stand.x,r.ip.z-r.stand.z);diva.rotation.y=diva.userData.look;az=Math.atan2(r.dir.x,r.dir.z)+.4;azT=null;W.mode="follow"};
+  W.goHub=cb=>{const pos=diva.position.clone();let pts=[pos];if(W.loc!=="hub"){const r=REG[W.loc];r.br.walk.slice().reverse().forEach(p=>pts.push(p.clone()));ringPts(r.br.walk[0],HUBSTAND).forEach(q=>pts.push(q))}
+    pts.push(HUBSTAND.clone());W.loc="hub";azT=Math.PI*.15;startPath(pts,false,cb,new V3(0,0,0))};
+
+  // ---- camera: entrance glide, then a soft follow camera ----
+  const camT=new V3(),camL=new V3(0,0,0),look=new V3();
+  let az=Math.PI*.15,zoom=1,uz=1,azT=null;W.mode="intro";let flyT=0;
+  const faceAz=k=>{const r=REG[k];azT=r?Math.atan2(r.dir.x,r.dir.z)+.4:Math.PI*.15};
+  function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();zoom=w<700?1.3:1}
+  addEventListener("resize",size);size();
+  W.enter=()=>{W.mode="fly";flyT=0};
+  let drag=null;cv.addEventListener("pointerdown",e=>{drag={x:e.clientX,az,moved:0}});
+  addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x;drag.moved=Math.abs(dx);az=drag.az-dx*.006});
+  addEventListener("pointerup",()=>{setTimeout(()=>drag=null,0)});
+  cv.addEventListener("wheel",e=>{e.preventDefault();uz=Math.min(2.3,Math.max(.55,uz*(e.deltaY>0?1.08:.93)))},{passive:false});
+  const ray=new THREE.Raycaster(),mp=new THREE.Vector2();
+  cv.addEventListener("click",e=>{if(drag&&drag.moved>6)return;if(W.mode==="intro")return;
+    mp.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(mp,cam);
+    const hit=ray.intersectObjects([...starMeshes,...clickObj,...placeObj,lumi],true)[0];if(!hit)return;let o=hit.object;
+    while(o){if(o.userData.star!==undefined){W.onStar&&W.onStar(o.userData.star);return}if(o===lumi){W.onLumi&&W.onLumi();return}if(o.userData.k){o.userData.k==="fountain"?W.onFountain&&W.onFountain():visit(o.userData.k);return}o=o.parent}});
+  // ---- place banners ----
+  const tagsEl=$("tags");
+  function drawTags(){tagsEl.innerHTML=PLACES.map((p,i)=>{const open=regionOpen(p.k),pr=Math.round(regionProg(p.k)*100);
+      return`<div class="tag${open?"":" lock"}" id="tag${i}" data-k="${p.k}">${p.ic} ${esc(p.n)}<small>${open?esc(p.sk)+" · "+pr+"%":"🔒 "+p.need+" ✿ to open"}</small>${open?`<span class="meter"><i style="width:${pr}%"></i></span>`:""}</div>`}).join("")+
+      `<div class="tag" id="tagF" data-k="fountain">⛲ Fountain of Phrases<small>Tap for today's phrase</small></div>`;
+    tagsEl.querySelectorAll(".tag").forEach(t=>t.onclick=()=>{const k=t.dataset.k;k==="fountain"?W.onFountain&&W.onFountain():visit(k)})}
+  const v3=new V3();let last=performance.now(),T=0;
+  // ---- day and night, chosen by you (tap the sun or the moon) ----
+  const DN={n:0,to:0,from:0,t0:0,dur:1600};
+  const ffly=(()=>{const N=isMob?70:140,g=new THREE.BufferGeometry(),P=new Float32Array(N*3),seed=[];for(let i=0;i<N;i++){const a=rnd()*6.28,r=6+rnd()*70;seed.push([Math.cos(a)*r,.6+rnd()*4,Math.sin(a)*r,rnd()*6.28])}
+    g.setAttribute("position",new THREE.BufferAttribute(P,3));const m=new THREE.PointsMaterial({map:glowTex,color:LC("#fff1a8"),size:1.1,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending});
+    const pts=new THREE.Points(g,m);pts.visible=false;scene.add(pts);return{g,P,seed,m,pts}})();
+  const DAY={fog:LC("#fbe1e6"),hs:LC("#fff2ee"),hg:LC("#cfe2b4"),sun:LC("#fff0dc"),fill:LC("#ffd7e6")},NIGHT={fog:LC("#463873"),hs:LC("#a597f0"),hg:LC("#4a3d78"),sun:LC("#aebcff"),fill:LC("#d080b8")};
+  const lerpC=(o,a,b,k)=>o.copy(a).lerp(b,k);
+  function applyDN(n){sky.material.uniforms.n.value=n;lerpC(scene.fog.color,DAY.fog,NIGHT.fog,n);
+    lerpC(hemi.color,DAY.hs,NIGHT.hs,n);lerpC(hemi.groundColor,DAY.hg,NIGHT.hg,n);hemi.intensity=.62-.2*n;
+    lerpC(sun.color,DAY.sun,NIGHT.sun,n);sun.intensity=1.25-.9*n;lerpC(fill.color,DAY.fill,NIGHT.fill,n);fill.intensity=.35-.1*n;
+    glassM.emissiveIntensity=.35+1.9*n;glassM.emissive.copy(LC("#ffcf8a")).lerp(LC("#ffb35c"),n);
+    anim.lamps.forEach(l=>{l.material.emissiveIntensity=(l.userData.day??(l.userData.day=l.material.emissiveIntensity))+1.6*n});
+    cm.emissiveIntensity=.25-.2*n;cm.color.copy(LC("#ffffff")).lerp(LC("#8a7fb8"),n);
+    ff.material.opacity=1-.75*n;ffly.pts.visible=n>.02;ffly.m.opacity=n;if(anim.you)anim.you.material.opacity=.85+.15*n}
+  W.setNight=(on,instant)=>{DN.from=DN.n;DN.to=on?1:0;DN.t0=performance.now();if(instant){DN.n=DN.to;DN.from=DN.to;applyDN(DN.n)}};
+  W.isNight=()=>DN.to===1;
+  function frame(now){
+    const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
+    let moving=false;
+    if(walk.on){walk.u+=dt*(walk.fly?15:5.6)/walk.L;
+      if(walk.u>=1){walk.on=false;const end=walk.curve.getPointAt(1);diva.position.copy(end);if(walk.lookAt)diva.userData.look=Math.atan2(walk.lookAt.x-end.x,walk.lookAt.z-end.z);walk.pose=.001;const cb=walk.cb;setTimeout(()=>cb&&cb(),350)}
+      else{const p=walk.curve.getPointAt(walk.u);const dx=p.x-diva.position.x,dz=p.z-diva.position.z;if(dx*dx+dz*dz>1e-6)diva.userData.look=Math.atan2(dx,dz);diva.position.copy(p);moving=walk.fly?2:1}}
+    W.flying=moving===2;
+    const ly=diva.userData.look??0;let dr=ly-diva.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));diva.rotation.y+=dr*Math.min(1,dt*8);
+    if(VCH)VCH.tick(dt,T,{moving,talk:W.talking||(W.talkUntil&&performance.now()<W.talkUntil),wave:W.waveUntil>performance.now()});
+    // Lumi floats beside her
+    {const side=new V3(Math.cos(diva.rotation.y),0,-Math.sin(diva.rotation.y));const tgt=diva.position.clone().add(side.multiplyScalar(1.5));if(walk.fly&&walk.on)tgt.y+=.6;
+      lumi.position.lerp(tgt,1-Math.exp(-dt*(walk.fly?6:3.2)));const ty=moving?diva.rotation.y:Math.atan2(cam.position.x-lumi.position.x,cam.position.z-lumi.position.z);let d2=ty-lumi.rotation.y;d2=Math.atan2(Math.sin(d2),Math.cos(d2));lumi.rotation.y+=d2*Math.min(1,dt*3);
+      if(LCH)LCH.tick(dt,T,{moving,fly:walk.fly,talk:W.lumiTalk>now,hop:W.lumiHop>now})}
+    // camera
+    if(azT!==null&&!drag){let d=azT-az;d=Math.atan2(Math.sin(d),Math.cos(d));az+=d*Math.min(1,dt*1.6);if(Math.abs(d)<.01)azT=null}
+    if(W.mode==="intro"){const a=T*.05+.6;camT.set(Math.sin(a)*78,40,Math.cos(a)*78);look.set(0,2,0);cam.position.lerp(camT,1-Math.exp(-dt*1.5));camL.lerp(look,1-Math.exp(-dt*2))}
+    else{const dist=(walk.fly?24:17)*zoom*uz,h=(walk.fly?10:7.5)*zoom*Math.sqrt(uz);camT.set(diva.position.x+Math.sin(az)*dist,diva.position.y+h,diva.position.z+Math.cos(az)*dist);look.set(diva.position.x,diva.position.y+2.8,diva.position.z);
+      let k1=3,k2=5;if(W.mode==="fly"){flyT+=dt;k1=.9;k2=1.6;if(flyT>4.2)W.mode="follow"}cam.position.lerp(camT,1-Math.exp(-dt*k1));camL.lerp(look,1-Math.exp(-dt*k2))}
+    cam.lookAt(camL);
+    sun.position.set(diva.position.x-40,diva.position.y+60,diva.position.z+35);sun.target.position.copy(diva.position);
+    // the living village
+    anim.jets.forEach((j,i)=>{const f=(T*.9+i/8)%1;j.position.set(Math.cos(j.userData.a)*(1.5+f*1.7),3.6+Math.sin(f*Math.PI)*1.1-f*2.6,Math.sin(j.userData.a)*(1.5+f*1.7))});
+    anim.steam.forEach(m=>{const f=(T*.5+m.userData.steam*.33)%1;m.position.y=m.userData.base+f*2.2;m.material.opacity=.7-f*.7;m.scale.setScalar(1+f)});
+    anim.spin.forEach(m=>m.rotation.z+=dt*.8);
+    anim.flags.forEach((f,i)=>{f.rotation.z=Math.sin(T*3+i)*.12});
+    anim.bfly.forEach(b=>{const a=b.a+T*b.sp;b.g.position.set(Math.cos(a)*b.r+Math.sin(T*.7+b.o)*3,b.h+Math.sin(T*1.3+b.o)*.6,Math.sin(a)*b.r);b.g.rotation.y=-a;const f=Math.sin(T*14+b.o)*.9;b.g.children[0].rotation.y=f;b.g.children[1].rotation.y=-f});
+    clouds.forEach((c,i)=>{const a=.00025*(i%2?1:-1);const x=c.position.x,z=c.position.z;c.position.x=x*Math.cos(a)-z*Math.sin(a);c.position.z=x*Math.sin(a)+z*Math.cos(a)});
+    Object.values(REG).forEach(r=>{if(r.rune.visible){r.rune.rotation.y+=dt*.8;r.rune.position.y=13+Math.sin(T*1.3)*.4}
+      if(r.openT){const f=Math.min(1,(now-r.openT)/1400);r.veil.children[0]&&r.veil.traverse(o=>{if(o.isMesh)o.position.y-=dt*f*1.5});if(f>=1){r.veil.visible=false;r.openT=0}}});
+    starMeshes.forEach((g,i)=>{g.rotation.y+=dt*1.4;g.position.y+=Math.sin(T*2+i)*.006});
+    const fp=ffG.attributes.position.array;ffS.forEach((f,i)=>{const y=((f[1]-T*.6)%14+14)%14;fp[i*3]=f[0]+Math.sin(T*.4+f[3])*2.5+T*.3%20;fp[i*3+1]=y;fp[i*3+2]=f[2]+Math.cos(T*.3+f[3])*2.5});ffG.attributes.position.needsUpdate=true;
+    if(DN.n!==DN.to){const k=Math.min(1,(now-DN.t0)/DN.dur),e=k*k*(3-2*k);DN.n=DN.from+(DN.to-DN.from)*e;if(k>=1)DN.n=DN.to;applyDN(DN.n)}
+    sky.material.uniforms.t.value=T;WIND.value=T;
+    if(ffly.pts.visible){const P=ffly.P;ffly.seed.forEach((f,i)=>{P[i*3]=f[0]+Math.sin(T*.35+f[3])*2.2;P[i*3+1]=f[1]+Math.sin(T*.9+f[3]*2)*.6;P[i*3+2]=f[2]+Math.cos(T*.3+f[3])*2.2});ffly.g.attributes.position.needsUpdate=true;ffly.m.size=.9+Math.sin(T*3)*.25}
+    if(anim.you){anim.you.visible=W.mode!=="intro";anim.you.scale.setScalar(1+Math.sin(T*2.2)*.06)}
+    R.render(scene,cam);
+    if(W.mode!=="intro"){Object.values(REG).forEach((r,i)=>{v3.set(r.ip.x,13.5,r.ip.z).project(cam);const el=$("tag"+i);if(!el)return;
+        const dd=cam.position.distanceTo(r.ip);if(v3.z>1||Math.abs(v3.x)>1.05||Math.abs(v3.y)>1.05){el.style.display="none"}else{el.style.display="";el.style.left=(v3.x*.5+.5)*innerWidth+"px";el.style.top=(-v3.y*.5+.5)*innerHeight+"px";el.style.opacity=dd>95?.0:dd>70?.6:1}});
+      const tf=$("tagF");if(tf){v3.set(0,7,0).project(cam);const dd=cam.position.distanceTo(new V3(0,0,0));if(v3.z>1||dd>60){tf.style.display="none"}else{tf.style.display="";tf.style.left=(v3.x*.5+.5)*innerWidth+"px";tf.style.top=(-v3.y*.5+.5)*innerHeight+"px"}}}
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);W.ok=true;setTimeout(()=>{try{W.refresh()}catch(e){console.warn(e)}},0);
+}catch(err){console.warn("3D off",err);$("world").style.background="linear-gradient(#ffc6da,#ffeef4)"}
+
+/* ---------- the adventure layer: regions, quests, achievements, golden berries, map ---------- */
+S.stats=S.stats||{};S.stars=S.stars||{act:[],got:0};S.ach=S.ach||{};S.visited=S.visited||{};S.daily=S.daily||null;S.sh=S.sh||{};S.phr=S.phr||{};
+const today=()=>new Date().toISOString().slice(0,10);
+(function streak(){const d=today();if(S.lastDay===d)return;const y=new Date(Date.now()-864e5).toISOString().slice(0,10);S.streak=S.lastDay===y?(S.streak||0)+1:1;S.lastDay=d;save()})();
+function landProg(re,total){let s=0;Object.keys(S.done).forEach(id=>{if(re.test(id))s+=Object.keys(S.done[id]).filter(k=>STEPS.some(x=>x[0]===k)).length/STEPS.length});return Math.min(1,s/total)}
+function regionProg(k){if(k==="runway")return V.reduce((a,v)=>a+prog(v),0)/V.length;if(k==="icons")return landProg(/^i\d+$/,29);if(k==="pl2")return landProg(/^e\d+$/,103);
+  if(k==="salon")return Math.min(1,(S.stats.chat||0)/30);if(k==="mirror")return Math.min(1,(Object.keys(S.deck).length/40)+(S.stats.review||0)/60);return 0}
+function regionOpen(k){const p=PLACES.find(x=>x.k===k);return !p.need||S.petals>=p.need||regionProg(k)>0}
+const lessonsDone=()=>Object.keys(S.done).filter(id=>STEPS.every(([s])=>S.done[id][s])).length;
+// ---- daily quests ----
+const QPOOL=[{id:"sh5",t:"Shadow 5 sentences in the studio",ty:"shadow",n:5,r:5,ic:"🎙️"},{id:"good2",t:"Score 85% or more on 2 sentences",ty:"shadowGood",n:2,r:6,ic:"🌟"},
+ {id:"q3",t:"Answer 3 check questions",ty:"quiz",n:3,r:3,ic:"✅"},{id:"st2",t:"Finish 2 lesson stations",ty:"step",n:2,r:4,ic:"📖"},{id:"chat3",t:"Send 3 messages at the Berry Café",ty:"chat",n:3,r:4,ic:"🫖"},
+ {id:"star1",t:"Catch a golden berry",ty:"star",n:1,r:3,ic:"✨"},{id:"w3",t:"Save 3 new words",ty:"word",n:3,r:3,ic:"⭐"},{id:"phr",t:"Repeat the Fountain's phrase",ty:"phrase",n:1,r:2,ic:"⛲"},{id:"rv5",t:"Review 5 words or mistakes at The Cozy Bakery",ty:"review",n:5,r:4,ic:"🌙"}];
+function daily(){const d=today();if(!S.daily||S.daily.day!==d){let h=0;for(const c of d)h=(h*31+c.charCodeAt(0))>>>0;const pool=QPOOL.slice(),q=[];
+    while(q.length<3){const i=h%pool.length;q.push({id:pool[i].id,p:0,done:0});pool.splice(i,1);h=(h*1103515245+12345)>>>0}S.daily={day:d,q};save()}return S.daily}
+// ---- story & achievements ----
+const STORY=[["The first steps","Finish one station in The Flower Garden",()=>V.some(v=>prog(v)>0)],["A voice at the Berry Café","Send 3 messages to Valentina",()=>(S.stats.chat||0)>=3],
+ ["Light the bridge to the Palace","Gather 15 petals",()=>regionOpen("icons")],["Learn from a legend","Finish a station in the Storybook Library",()=>landProg(/^i\d+$/,29)>0],
+ ["Wake the Pink Learning Academy","Gather 30 petals",()=>regionOpen("pl2")],["First class at the Academy","Finish a station in the Pink Learning Academy",()=>landProg(/^e\d+$/,103)>0],
+ ["The Voice of the Village","Shadow 50 sentences",()=>(S.stats.shadow||0)>=50],["Bloom Queen","Complete 10 full lessons",()=>lessonsDone()>=10]];
+const ACH=[["first","🌱","First bloom","Finish your first station",()=>(S.stats.step||0)>=1],["lesson1","🌹","Whole lesson","Finish all 7 stations of a lesson",()=>lessonsDone()>=1],
+ ["sh10","🎙️","Echo","Shadow 10 sentences",()=>(S.stats.shadow||0)>=10],["sh50","🎼","Voice of the Village","Shadow 50 sentences",()=>(S.stats.shadow||0)>=50],
+ ["perfect","💯","Perfect echo","Score 100% on a sentence",()=>(S.stats.perfect||0)>=1],["star5","✨","Stargazer","Catch 5 golden berries",()=>(S.stars.got||0)>=5],
+ ["words10","⭐","Word collector","Save 10 words",()=>Object.keys(S.deck).length>=10],["explorer","🧭","Explorer","Visit every region",()=>PLACES.every(p=>S.visited[p.k])],
+ ["streak3","🔥","Three bright days","Learn 3 days in a row",()=>(S.streak||0)>=3],["petals100","🌸","Full bloom","Gather 100 petals",()=>S.petals>=100],
+ ["chat20","🫖","Tea friend","Send 20 messages at the Pavilion",()=>(S.stats.chat||0)>=20],["daily","📜","Quest keeper","Finish all 3 daily quests in a day",()=>(S.stats.dailyAll||0)>=1]];
+function celebrate(kick,title){const d=document.createElement("div");d.className="celebrate";d.innerHTML=`<span>${esc(kick)}</span><b>${esc(title)}</b>`;document.body.appendChild(d);setTimeout(()=>d.remove(),3300)}
+let storyWas=STORY.findIndex(s=>!s[2]());
+function ev(ty,n){S.stats[ty]=(S.stats[ty]||0)+(n||1);const D=daily();let allNow=true;
+  D.q.forEach(q=>{const d=QPOOL.find(x=>x.id===q.id);if(!d)return;if(!q.done&&d.ty===ty){q.p=Math.min(d.n,q.p+(n||1));if(q.p>=d.n){q.done=1;S.petals+=d.r;$("petals").textContent=S.petals;celebrate("Quest complete · +"+d.r+" ✿",d.t);lumiSay(["A quest done! You're glowing, darling.","Look at you go! Quest complete.","Brilliant! The whole village feels brighter."][Math.random()*3|0]);spawnStar()}}if(!q.done)allNow=false});
+  if(allNow&&!D.allDone){D.allDone=1;S.stats.dailyAll=(S.stats.dailyAll||0)+1}
+  checkAch();const st=STORY.findIndex(s=>!s[2]());if(st!==storyWas){if(storyWas>=0&&(st>storyWas||st<0)){celebrate("Story chapter complete",STORY[storyWas][0]);}storyWas=st}
+  PLACES.forEach(p=>{const o=regionOpen(p.k);if(p._open===false&&o){celebrate("A new region opens",p.n);lumiSay("Listen! The gate to "+p.n+" just opened. A new region is open!",6000)}p._open=o});
+  save();$("jdot").classList.toggle("hide",!D.q.some(q=>q.done&&!q.seen));if(W.refresh)W.refresh();dockDraw()}
+PLACES.forEach(p=>p._open=regionOpen(p.k));
+function checkAch(){ACH.forEach(a=>{if(!S.ach[a[0]]&&a[4]()){S.ach[a[0]]=today();celebrate("Achievement · "+a[1],a[2]);petal(5)}})}
+// ---- golden berries ----
+function spawnStar(){const act=S.stars.act;if(act.length>=3)return;const open=PLACES.filter(p=>regionOpen(p.k));const p=open[Math.random()*open.length|0];act.push({k:p.k,i:Math.random()*6|0});save();if(W.drawStars)W.drawStars()}
+W.onStar=i=>{const st=S.stars.act[i];if(!st)return;S.stars.act.splice(i,1);S.stars.got=(S.stars.got||0)+1;S.petals+=3;$("petals").textContent=S.petals;celebrate("Stardrop caught · +3 ✿",["Something shiny!","A wish from the sky","Starlight is yours"][Math.random()*3|0]);ev("star");W.drawStars&&W.drawStars()};
+if(!S.stars.act.length&&!S.stars.got){S.stars.act.push({k:"runway",i:0})}
+// ---- the companion ----
+function lumiSay(t,ms){bubble(t,ms||4500,"Lumi")}
+W.onLumi=()=>{W.lumiHop=performance.now()+900;const D=daily(),left=D.q.filter(q=>!q.done).map(q=>QPOOL.find(x=>x.id===q.id).t),st=STORY.find(s=>!s[2]());
+  lumiSay(left.length?"Today's quests: "+left[0].toLowerCase()+(left.length>1?", and "+(left.length-1)+" more in your journal.":"."):st?"Your story: "+st[1].toLowerCase()+".":"You finished every quest today! Rest, or explore for golden berries.",6000)};
+// ---- the Fountain of Phrases ----
+const PHRASES=[["It's a pleasure to meet you.","polite first meeting"],["Would you mind if I joined you?","asking softly"],["I'd love to hear more about that.","showing interest"],["Take your time, there's no rush.","calm and kind"],["That's very thoughtful of you.","thanking someone"],["I see what you mean.","agreeing gently"],["Let me think about it for a moment.","pausing elegantly"],["I'd rather not, but thank you for asking.","a polite no"],["Could you say that again, please?","asking to repeat"],["I'm really looking forward to it.","excitement"],["You have a lovely way with words.","a compliment"],["Shall we begin?","starting something"],["I couldn't agree more.","strong agreement"],["Thank you, I really appreciate that.","accepting a compliment"],["What a beautiful place this is.","admiring"],["I'm still learning, but I'm getting better every day.","talking about progress"],["It suits you perfectly.","a style compliment"],["Excuse me, may I ask you something?","starting a question"],["That sounds wonderful.","a warm reply"],["Let's make it happen.","decision"],["I walk slowly because I enjoy the moment.","grace"],["Elegance is a choice I make every day.","self-talk"]];
+const todayPhrase=()=>{let h=0;for(const c of today())h=(h*31+c.charCodeAt(0))>>>0;return PHRASES[h%PHRASES.length]};
+W.onFountain=()=>{const go=()=>{const [ph,use]=todayPhrase();lumiSay("The fountain whispers today's phrase!",3000);
+    panel("Fountain of Phrases",say(`Today's phrase: <b>${esc(ph)}</b><br><span class="muted">${esc(use)}</span>`)+`<div class="deck"><h4>Listen, then say it back<span class="st" id="fst">Ready</span></h4><p class="refline" id="fline">${esc(ph)}</p>
+      <div class="ctrls"><button class="pri" id="fpl">▶ Play</button><button id="fsl">🐢 Slowly</button>${micBtn("fmic")}</div><p class="heard" id="fh"></p><div id="fres"></div></div>`,null);
+    $("fpl").onclick=()=>speak(ph,.9);$("fsl").onclick=()=>speak(ph,.7);let heard="";
+    const show=()=>{const r=diffWords(ph,heard);$("fline").innerHTML=colour(ph,r.ra);$("fres").innerHTML=`<div class="row"><span class="score">${r.pct}%</span><span class="muted">${r.pct>=85?"Lovely! The fountain sparkles for you.":"Listen once more and try again."}</span></div>`;
+      if(r.pct>=60&&S.phr[today()]!==1){S.phr[today()]=1;petal(1,$("fres"));ev("phrase")}};
+    bindMic($("fmic"),{onPartial:t=>{$("fh").textContent=(heard+" "+t).trim()},onFinal:t=>{heard=(heard+" "+t).trim();$("fh").textContent=heard;show()},onEnd:()=>{if(heard)show()}});
+    if(!dict)$("fres").innerHTML=`<label class="muted" for="ftype">No mic here? Type it from memory:</label><textarea id="ftype" style="min-height:70px"></textarea><div class="row"><span></span><button class="btn" id="fchk">Check</button></div>`,$("fchk").onclick=()=>{heard=$("ftype").value;show()}};
+  if(W.ok&&W.goHub&&W.loc!=="hub")W.goHub(go);else go()};
+// ---- visiting places ----
+function visit(k){
+  const p=PLACES.find(x=>x.k===k);if(!p)return;
+  if($("panel").classList.contains("open"))closePanel();closeMap();
+  if(!regionOpen(k)){if(W.ok)W.goTo(k,()=>{});lumiSay(`${p.n} is still sleeping under the mist. Gather ${p.need} petals (you have ${S.petals}) and the bridge will light up.`,6000);return}
+  const go=()=>{S.visited[k]=1;ev("visit");$("where").textContent=p.n;
+    bubble({runway:"Welcome to The Flower Garden. Every rose here is a lesson.",salon:"Tea is ready at the café. Let's talk, darling.",mirror:"The Cozy Bakery shows your mistakes, so they become your strength.",icons:"The Storybook Library. Every portrait here is a lesson.",pl2:"Welcome to the Pink Learning Academy, my elegant student."}[k],3200,"Valentina");
+    ({runway,salon,mirror,icons:()=>land("icons"),pl2:()=>land("academy")})[k]()};
+  if(W.ok&&W.goTo)W.goTo(k,go);else go();
+}
+function dockDraw(){$("dock").innerHTML=PLACES.map(p=>{const o=regionOpen(p.k),pr=Math.round(regionProg(p.k)*100);
+    return`<button data-k="${p.k}" class="${o?"":"lock"}${W.loc===p.k?" here":""}" style="--p:${pr};--c:${p.acc}"><span class="ring"><i>${o?p.ic:"🔒"}</i></span>${esc(p.n)}</button>`}).join("");
+  $("dock").querySelectorAll("button").forEach(b=>b.onclick=()=>visit(b.dataset.k))}
+dockDraw();
+// ---- quest journal ----
+function journal(tab){tab=tab||"quests";const D=daily();D.q.forEach(q=>q.seen=1);$("jdot").classList.add("hide");save();
+  const seg=`<div class="seg" role="group">${[["quests","Quests"],["ach","Badges"],["bag","Treasures"]].map(([k,l])=>`<button data-t="${k}" aria-pressed="${tab===k}">${l}</button>`).join("")}</div>`;
+  let body="";
+  if(tab==="quests"){const cur=STORY.findIndex(s=>!s[2]());
+    body=`<h3>Today's quests</h3>`+D.q.map(q=>{const d=QPOOL.find(x=>x.id===q.id);return`<div class="quest${q.done?" done":""}"><span class="ic">${q.done?"✓":d.ic}</span><span style="flex:1"><b>${esc(d.t)}</b><span class="muted">${q.p}/${d.n} · reward ${d.r} ✿</span><div class="bar"><i style="width:${q.p/d.n*100}%"></i></div></span></div>`}).join("")+
+    `<h3>The story of Strawberry Village</h3>`+STORY.map((s,i)=>`<div class="quest${s[2]()?" done":""}${i===cur?" now":""}"><span class="ic">${s[2]()?"✓":i===cur?"➤":"·"}</span><span style="flex:1"><b>Chapter ${i+1} · ${esc(s[0])}</b><span class="muted">${esc(s[1])}</span></span></div>`).join("")}
+  else if(tab==="ach")body=`<div class="ach">${ACH.map(a=>`<div class="${S.ach[a[0]]?"got":""}"><span class="big">${S.ach[a[0]]?a[1]:"🔒"}</span><b>${esc(a[2])}</b><br><span class="muted">${esc(a[3])}</span></div>`).join("")}</div>`;
+  else body=`<div class="stats"><div><b>${S.petals}</b>petals</div><div><b>${S.stars.got||0}</b>golden berries</div><div><b>${S.stats.shadow||0}</b>sentences shadowed</div><div><b>${Object.keys(S.deck).length}</b>words saved</div><div><b>${lessonsDone()}</b>lessons complete</div><div><b>${S.streak||1}</b>day streak 🔥</div><div><b>${Object.keys(S.ach).length}/${ACH.length}</b>achievements</div><div><b>${S.notes.length}</b>mistakes turned into lessons</div></div>
+    ${S.stars.act.length?`<p class="muted" style="margin-top:14px">✨ ${S.stars.act.length} golden berr${S.stars.act.length>1?"ies are":"y is"} shining somewhere in the village. Look for the golden glow!</p>`:""}`;
+  panel("Quest Journal",seg+body,null);document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>journal(b.dataset.t))}
+$("journalBtn").onclick=()=>journal();$("petalBtn").onclick=()=>journal("bag");
+// ---- the world map ----
+function mapSvg(){const X=x=>500+x*7.4,Y=z=>320+z*4.9;let h=`<svg viewBox="0 0 1000 640" role="img" aria-label="Map of Strawberry Village"><defs><radialGradient id="mp" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#fbfbea"/><stop offset=".7" stop-color="#e5f2d2"/><stop offset="1" stop-color="#f6d3de"/></radialGradient>
+  <pattern id="cl" width="60" height="60" patternUnits="userSpaceOnUse"><circle cx="10" cy="12" r="2.2" fill="#ff9ec0" opacity=".5"/><circle cx="40" cy="38" r="1.8" fill="#fff" opacity=".8"/><circle cx="48" cy="8" r="1.5" fill="#ffcf6b" opacity=".5"/></pattern></defs>
+  <rect width="1000" height="640" rx="24" fill="url(#mp)"/><rect width="1000" height="640" fill="url(#cl)"/>
+  <g>${[[60,70],[150,40],[860,70],[940,150],[70,560],[910,570],[700,40],[300,600],[120,300],[880,330],[620,600],[400,30]].map(([x,y],i)=>`<g transform="translate(${x} ${y})"><rect x="-3" y="6" width="6" height="14" fill="#b88a72"/><circle r="15" fill="${["#ffc4d6","#bfe3a8","#ffd9c2"][i%3]}" stroke="#fff" stroke-width="2"/></g>`).join("")}</g>
+  <g opacity=".9">${[[230,520],[760,160]].map(([x,y])=>`<g transform="translate(${x} ${y})">${[0,1,2,3].map(r=>[0,1,2,3,4,5].map(c=>`<circle cx="${c*14-35}" cy="${r*14-21}" r="4.5" fill="#e8374f"/>`).join("")).join("")}</g>`).join("")}</g>`;
+  PLACES.forEach(p=>{const o=regionOpen(p.k);h+=`<path d="M${X(0)} ${Y(0)} Q ${(X(0)+X(p.p[0]))/2} ${(Y(0)+Y(p.p[1]))/2+18} ${X(p.p[0])} ${Y(p.p[1])}" stroke="${o?"#efc9b4":"#d9d2c4"}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${o?"":"2 14"}" fill="none"/>`});
+  const isle=(x,y,r,fill,k,label,sub,o,pr,ic)=>`<g class="isle" data-k="${k}" tabindex="0" role="button" aria-label="${esc(label)}"><ellipse cx="${x}" cy="${y+8}" rx="${r*1.02}" ry="${r*.62}" fill="#d98aa3" opacity=".25"/><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.62}" fill="${fill}" stroke="#fff" stroke-width="4"/>
+    ${pr!=null?`<circle cx="${x}" cy="${y-2}" r="${r*.42}" fill="none" stroke="rgba(107,74,42,.2)" stroke-width="6"/><circle cx="${x}" cy="${y-2}" r="${r*.42}" fill="none" stroke="#d8487a" stroke-width="6" stroke-dasharray="${2*Math.PI*r*.42*pr} 999" transform="rotate(-90 ${x} ${y-2})"/>`:""}
+    <text x="${x}" y="${y+6}" text-anchor="middle" font-size="${r*.5}">${o?ic:"🔒"}</text><text class="lab" x="${x}" y="${y+r*.62+26}" text-anchor="middle" font-family="Cormorant Garamond,serif" font-style="italic" font-weight="700" font-size="24" fill="#7a2840">${esc(label)}</text>
+    <text x="${x}" y="${y+r*.62+44}" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="12" letter-spacing="2" fill="#c4577a">${esc(sub)}</text></g>`;
+  h+=isle(X(0),Y(0),62,"#cfe9bf","fountain","Village Square","FOUNTAIN OF PHRASES",true,null,"⛲");
+  PLACES.forEach(p=>{const o=regionOpen(p.k);h+=isle(X(p.p[0]),Y(p.p[1]),56,o?p.grass:"#d9d2c4",p.k,p.n,o?p.sk.toUpperCase()+" · "+Math.round(regionProg(p.k)*100)+"%":"NEEDS "+p.need+" PETALS",o,o?regionProg(p.k):null,p.ic)});
+  const here=W.loc&&W.loc!=="hub"?PLACES.find(p=>p.k===W.loc):null,hx=here?X(here.p[0]):X(0),hy=here?Y(here.p[1]):Y(0);
+  h+=`<g transform="translate(${hx+30} ${hy-58})"><path d="M0 0 c-14 0 -22 10 -22 22 c0 16 22 34 22 34 s22 -18 22 -34 c0 -12 -8 -22 -22 -22z" fill="#d8487a" stroke="#fff" stroke-width="3"/><circle cy="20" r="7" fill="#fff"/></g>
+  <text x="${hx+30}" y="${hy-66}" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="13" fill="#d8487a">YOU</text>
+  <g transform="translate(920 560)"><circle r="44" fill="#fff4f2" stroke="#e2456d" stroke-width="2"/><path d="M0 -38 L8 0 L0 38 L-8 0Z" fill="#e2456d"/><text y="-48" text-anchor="middle" font-family="Cormorant Garamond" font-weight="700" fill="#7a2840">N</text></g></svg>`;return h}
+function openMap(){$("mapSvg").innerHTML=mapSvg();$("map").classList.add("open");$("mapSvg").querySelectorAll(".isle").forEach(g=>{const go=()=>{const k=g.dataset.k;closeMap();k==="fountain"?W.onFountain():visit(k)};g.onclick=go;g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}})}
+function closeMap(){$("map").classList.remove("open")}
+$("mapBtn").onclick=openMap;$("mapClose").onclick=closeMap;$("map").onclick=e=>{if(e.target.id==="map")closeMap()};
+// ---- you: your name, and the time of day you choose ----
+function youDraw(){const y=$("youchip");if(y)y.textContent=S.name?"✿ "+S.name+"'s story":"";const i=$("nameIn");if(i&&S.name&&!i.value)i.value=S.name}
+youDraw();
+(function(){let pick=null;try{pick=sessionStorage.getItem("bloom.tod")}catch(e){}
+  const h=new Date().getHours(),night=pick?pick==="night":(h<6||h>=19);
+  const set=(on,instant)=>{document.body.classList.toggle("night",on);$("dayBtn").setAttribute("aria-pressed",String(!on));$("nightBtn").setAttribute("aria-pressed",String(on));if(W.setNight)W.setNight(on,instant)};
+  set(night,true);
+  const pickIt=on=>{set(on,false);try{sessionStorage.setItem("bloom.tod",on?"night":"day")}catch(e){};if(!document.body.classList.contains("intro"))toast(on?"Good night, village. The lanterns are lit for you.":"Good morning! The sun is up over the strawberry fields.")};
+  $("dayBtn").onclick=()=>pickIt(false);$("nightBtn").onclick=()=>pickIt(true)})();
+// ---- the entrance ----
+$("startBtn").onclick=()=>{const nm=($("nameIn").value||"").trim().slice(0,24);if(nm){S.name=nm;save()}youDraw();const who=S.name||"darling";$("intro").classList.add("leave");setTimeout(()=>$("intro").classList.add("hide"),1300);document.body.classList.remove("intro");
+  if(W.ok&&W.enter)W.enter();W.waveUntil=performance.now()+3800;
+  const first=!S.met;S.met=1;save();const D=daily();
+  setTimeout(()=>{bubble(first?"Welcome to Strawberry Village, "+who+". This is your story. I'm Valentina. Every video you love waits for you in these little houses and gardens.":"Welcome back, "+who+". The village missed you.",5200,"Valentina");if(AUD.state==="idle"&&!$("panel").classList.contains("open"))speak(first?"Welcome to Strawberry Village, "+who+".":"Welcome back, "+who+".",.95)},2600);
+  setTimeout(()=>lumiSay(first?"And I'm Lumi! I'll guide you. See that golden strawberry in the Flower Garden? Let's start there. Tap me any time for your quests.":"Hi again! You have "+D.q.filter(q=>!q.done).length+" quests today. Tap me to hear them.",7000),8200)};
+setInterval(()=>{if(document.body.classList.contains("intro")||$("panel").classList.contains("open"))return;if(performance.now()-(W.lastTalk||0)<40000)return;
+  const hints=[S.stars.act.length?"Psst… a golden berry is glowing somewhere. Can you find it?":"Tap the fountain at the Heart Tree for today's phrase.","Drag to turn the world. Scroll to zoom.","Open the map 🗺️ to travel anywhere fast.","Your journal 📜 has today's quests."];lumiSay(hints[Math.random()*hints.length|0])},45000);
+
+/* ---------- panel ---------- */
+let backFn=null;
+function panel(title,html,back){$("ptitle").textContent=title;$("pbody").innerHTML=html;$("pbody").scrollTop=0;$("panel").classList.add("open");backFn=back||null;$("backBtn").classList.toggle("hide",!back)}
+function closePanel(){$("panel").classList.remove("open");if(micOn&&dict){micCb={};micReset();micStop()}stopSpeak();clearInterval(tmr);tmr=null;dockDraw()}
+$("backBtn").onclick=()=>{stopSpeak();backFn?backFn():closePanel()};
+$("closeBtn").onclick=closePanel;
+$("panel").onclick=e=>{if(e.target.id==="panel")closePanel()};
+addEventListener("keydown",e=>{if(e.key==="Escape"&&$("panel").classList.contains("open"))closePanel()});
+const say=t=>`<div class="say">${VAL}<div class="bub">${t}</div></div>`;
+
+function runway(){
+  panel("The Flower Garden · Walk Like a Lady",
+   say("Every video is a full lesson, darling. You never need to go back to YouTube: I studied every word for you. Each lesson has 7 small stations. Bored? Press <b>Surprise me</b>.")+
+   `<div class="row" style="margin:0 0 12px"><span class="muted">${V.filter(v=>prog(v)>=1).length} of ${V.length} lessons done</span><button class="btn" id="surprise">Surprise me</button></div>
+   ${V.map((v,i)=>`<button class="vid${prog(v)>=1?" done":""}" data-i="${i}"><span class="n">${v.n}</span><span style="flex:1"><b>${esc(v.t)}</b><div class="bar"><i style="width:${Math.round(prog(v)*100)}%"></i></div></span></button>`).join("")}
+   ${C.next.map(x=>`<button class="vid lock" aria-disabled="true"><span class="n">${x[0]}</span><span style="flex:1"><b>${esc(x[1])}</b><span class="muted">Waiting for the script</span></span></button>`).join("")}`,null);
+  document.querySelectorAll(".vid[data-i]").forEach(b=>b.onclick=()=>lesson(V[+b.dataset.i]));
+  document.querySelectorAll(".vid.lock").forEach(b=>b.onclick=()=>toast("Send me this video's script and it opens."));
+  $("surprise").onclick=()=>{const open=[];V.forEach(v=>STEPS.forEach(([s])=>{if(!(S.done[v.id]||{})[s])open.push([v,s])}));
+    const pick=open.length?open[Math.floor(Math.random()*open.length)]:[V[Math.floor(Math.random()*V.length)],STEPS[Math.floor(Math.random()*STEPS.length)][0]];
+    lesson(pick[0],pick[1]);toast("Valentina picked: "+STEPS.find(s=>s[0]===pick[1])[1])};
+}
+
+/* ---------- lands 2 and 3: lessons prepared by AI from the full transcript ---------- */
+const LAND={icons:{file:"land-icons.js",hand:"hand-icons.js",title:"Storybook Library · Feminine Icons",pre:"Icons",by:"Malena Matisse",
+  hi:"Every portrait here is a lesson about a feminine icon. The first time you open one, I study the whole video for you. It takes about a minute, then it stays ready forever."},
+ academy:{file:"land-academy.js",hand:"hand-academy.js",title:"Pink Learning Academy · Elegance",pre:"Academy",by:"Jamila Musayeva",
+  hi:"Here we study elegance and etiquette. The first time you open a lesson, I study the whole video for you. It takes a minute or two, then it stays ready forever."}};
+let fromLand=null;
+const homeOf=v=>v&&v.land?()=>land(v.land):fromLand?()=>land(fromLand):runway;
+function loadLand(k){const L=LAND[k];if(L.list)return Promise.resolve(L.list);
+  if(L.p)return L.p;
+  L.p=new Promise((res,rej)=>{const s=document.createElement("script");s.src=L.file;s.onload=()=>{const d=(window.BLOOM_LANDS||{})[k];
+    if(!d)return rej();L.speaker=d.speaker;L.list=d.videos.map(v=>Object.assign(v,{land:k,lab:L.pre+" "+v.n,by:L.by}));
+    const done=()=>{const H=window.BLOOM_HAND||{};L.list.forEach(v=>{const c=H[v.id]||genLocal(v.id);if(c)Object.assign(v,c);if(H[v.id])v.hand=1});res(L.list)};
+    if(!L.hand)return done();const h=document.createElement("script");h.src=L.hand;h.onload=done;h.onerror=done;document.head.appendChild(h)};s.onerror=()=>{L.p=null;rej()};document.head.appendChild(s)});
+  return L.p}
+const GKEY="bloom-gen-";
+function genLocal(id){try{const s=localStorage.getItem(GKEY+id);return s?JSON.parse(s):null}catch(e){return null}}
+const GEN={},queue=[];let qBusy=false,landOpen=null;
+function ready(v){return !!(v.ref||v.notes)}
+function landRow(v){const st=GEN[v.id];
+  const sub=v.ref?"Also in The Flower Garden":v.hand?"✓ Checked by hand":ready(v)?"":st&&st.err?"Didn't finish. Tap to try again.":st?`Preparing… ${Math.round(st.p*100)}%`:queue.includes(v)?"Waiting in line":"Tap to prepare";
+  const p=ready(v)?prog(v.ref?V.find(x=>x.id===v.ref):v):0;
+  return`<span class="n">${v.n}</span><span style="flex:1"><b>${esc(v.t)}</b>${sub?`<span class="muted" style="display:block">${esc(sub)}</span>`:""}<div class="bar"><i style="width:${Math.round(p*100)}%"></i></div></span>`}
+function refreshRow(v){const b=document.querySelector(`.vid[data-id="${v.id}"]`);if(b){b.innerHTML=landRow(v);b.classList.toggle("lock",!ready(v))}}
+async function land(k){const L=LAND[k];landOpen=k;
+  panel(L.title,say("One moment, darling…"),null);
+  let list;try{list=await loadLand(k)}catch(e){panel(L.title,say("I couldn't open this land. Close it and try again."),null);return}
+  if(landOpen!==k)return;
+  const rdy=list.filter(ready).length;
+  panel(L.title,say(L.hi+" Press <b>Prepare ahead</b> and I'll study the next 5 lessons while you work.")+
+   `<div class="row" style="margin:0 0 12px;flex-wrap:wrap;gap:8px"><span class="muted">${rdy} of ${list.length} lessons ready · ${list.filter(v=>ready(v)&&prog(v.ref?V.find(x=>x.id===v.ref):v)>=1).length} done</span><span class="row" style="margin:0;gap:8px"><button class="btn ghost" id="ahead">Prepare ahead</button><button class="btn" id="surprise">Surprise me</button></span></div>
+   ${list.map(v=>`<button class="vid${ready(v)?"":" lock"}" data-id="${v.id}">${landRow(v)}</button>`).join("")}`,null);
+  document.querySelectorAll(".vid[data-id]").forEach(b=>b.onclick=()=>{const v=list.find(x=>x.id===b.dataset.id);lesson(v)});
+  $("ahead").onclick=()=>{if(!sample){toast(aiErr({code:"none"}));return}const next=list.filter(v=>!ready(v)&&!GEN[v.id]&&!queue.includes(v)).slice(0,5);
+    if(!next.length){toast("Everything here is ready or already in line.");return}next.forEach(v=>queue.push(v));next.forEach(refreshRow);toast("I'm studying "+next.length+" lessons for you.");pump()};
+  $("surprise").onclick=()=>{const r=list.filter(ready).map(v=>v.ref?V.find(x=>x.id===v.ref):v);
+    if(!r.length){lesson(list.find(v=>!ready(v)));return}
+    const open=[];r.forEach(v=>STEPS.forEach(([s])=>{if(!(S.done[v.id]||{})[s])open.push([v,s])}));
+    const pick=open.length?open[Math.floor(Math.random()*open.length)]:[r[Math.floor(Math.random()*r.length)],"read"];
+    lesson(pick[0],pick[1]);toast("Valentina picked: "+STEPS.find(s=>s[0]===pick[1])[1])};
+}
+async function pump(){if(qBusy)return;qBusy=true;
+  while(queue.length){const v=queue[0];try{await genLesson(v)}catch(e){if(e&&(e.code==="not_granted"||e.code==="none")){queue.length=0;break}}queue.shift();refreshRow(v)}
+  qBusy=false}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function askRetry(prompt,tier){for(let i=0;;i++){try{return await ask(prompt,tier)}catch(e){if(e&&e.code==="rate_limited"&&i<3){await wait(20000*(i+1));continue}if(!(e&&e.code)&&i<1){await wait(1500);continue}throw e}}}
+async function dbGet(id){for(let i=0;i<12&&!db&&window.claude;i++)await wait(250);if(!db||!uid)return null;
+  try{const sn=await db.doc("data/users/"+uid+"/gen-"+id).get();return sn.exists?JSON.parse(sn.data().json):null}catch(e){return null}}
+function genSave(v,o){try{localStorage.setItem(GKEY+v.id,JSON.stringify(o))}catch(e){}
+  if(db&&uid)db.doc("data/users/"+uid+"/gen-"+v.id).set({json:JSON.stringify(o),t:Date.now()}).catch(()=>{})}
+function genLesson(v){if(ready(v))return Promise.resolve();if(GEN[v.id]&&GEN[v.id].job&&!GEN[v.id].err)return GEN[v.id].job;
+  const st=GEN[v.id]={p:.02,err:null,parts:(GEN[v.id]||{}).parts||[]};const tick=()=>{refreshRow(v);st.onTick&&st.onTick()};
+  st.job=(async()=>{
+    const saved=await dbGet(v.id);if(saved&&saved.notes){Object.assign(v,saved);delete GEN[v.id];genSave(v,saved);tick();return}
+    if(!sample)throw{code:"none"};
+    const L=LAND[v.land],n=v.raw.length,total=n+1;let done=st.parts.filter(Boolean).length;st.p=Math.max(.04,done/total);tick();
+    const one=async k=>{if(st.parts[k])return;
+      const r=await askRetry(`You are cleaning part ${k+1} of ${n} of a YouTube video transcript so an English learner can study it.
+Video title: "${v.t}". Speaker: ${L.speaker}.
+${v.sub?"These are the creator's own subtitles, so keep the wording.":"These are automatic captions: no punctuation, and some words and names are misheard."}
+Rewrite this part as clean, natural English:
+- Add correct punctuation, capital letters and apostrophes.
+- Fix misheard words and misspelled names using the context and the title (famous women, films, places, brands).
+- Remove filler sounds, [music] tags, and channel promotion: subscribe, like, notification bell, "link below", sponsor reads, discount codes.
+- Keep ALL the content: every tip, example, story and explanation, in the speaker's own words and voice. Do not summarise. Do not add new ideas.
+- Small grammar fixes are fine when the speaker clearly made a mistake.
+- The part may begin or end in the middle of a sentence. Begin and end naturally without inventing missing words.
+- Split into paragraphs of 3 to 6 sentences.
+Return JSON only: {"paras":["paragraph","paragraph"]}
+TRANSCRIPT PART:
+${v.raw[k]}`,"default");
+      const ps=(r&&Array.isArray(r.paras)?r.paras:[]).map(x=>String(x).trim()).filter(Boolean);
+      if(!ps.length)throw{code:"bad"};st.parts[k]=ps;done++;st.p=done/total;tick()};
+    let idx=0;const worker=async()=>{while(idx<n){const k=idx++;await one(k)}};
+    await Promise.all([worker(),worker(),worker()]);
+    const script=st.parts.flat();
+    const text=script.join("\n\n").split(/\s+/).slice(0,12000).join(" ");
+    const p=await askRetry(`You are Valentina, a warm English teacher. Your student is an Egyptian woman at B1 level who learns English through videos about femininity, elegance and etiquette. Build a full lesson from this video script.
+Write everything in simple, clear English (B1). Use only what the script says. Do not invent facts.
+Video: "${v.t}". Speaker: ${L.speaker}.
+Return JSON only, in exactly this shape:
+{"notes":[["Short heading",["point","point"]]],
+ "grammar":[["Structure","Explanation with an example sentence from the script"]],
+ "words":[["word or phrase","simple meaning"]],
+ "quiz":[["Question?",["option","option","option","option"],1,"Why, with a short quote from the script"]],
+ "move":{"min":5,"title":"Short title","steps":["step","step","step","step"]},
+ "speak":{"q":"A personal speaking question about the topic","use":["word","word","word"]},
+ "scene":{"who":"character","scene":"Instructions for the AI who plays the character: setting, situation, personality, what she wants","open":"The character's first line, simple English","task":"One sentence telling the learner what to do in the role-play"}}
+Rules:
+- notes: 4 to 7 sections. The first is "The big idea" and the last is "Remember". Each has 2 to 5 short points. Every important tip, rule and example from the video must appear somewhere.
+- grammar: 2 items. words: 6 useful words or phrases from the script. quiz: 4 questions, the number is the index (0-3) of the correct option.
+- move: a practical exercise she can do at home today. Body practice if the video is about movement or posture, otherwise a real-life practice task. "min" is 3 to 8.
+- scene: the character is Valentina (the learner's glamorous friend and coach) or an original fictional person (a host, a shop assistant, a guest at a dinner, a film-set coach...). Never play a real living person. For a famous or historical woman, use an original character inspired by her spirit, and invent no facts about real people.
+SCRIPT:
+${text}`,"default");
+    const A=x=>Array.isArray(x)?x:[];
+    const o={script,
+      notes:A(p.notes).filter(s=>Array.isArray(s)&&s[0]).map(s=>[String(s[0]),A(s[1]).map(String)]),
+      grammar:A(p.grammar).filter(g=>Array.isArray(g)).map(g=>[String(g[0]||""),String(g[1]||"")]),
+      words:A(p.words).filter(w=>Array.isArray(w)&&w[0]).map(w=>[String(w[0]),String(w[1]||"")]),
+      quiz:A(p.quiz).filter(q=>Array.isArray(q)&&A(q[1]).length>=2).map(q=>[String(q[0]),A(q[1]).map(String),Math.max(0,Math.min(A(q[1]).length-1,+q[2]||0)),String(q[3]||"")]),
+      move:{min:Math.max(3,Math.min(8,+(p.move&&p.move.min)||5)),title:String((p.move&&p.move.title)||"Practice"),steps:A(p.move&&p.move.steps).map(String)},
+      speak:{q:String((p.speak&&p.speak.q)||"What did you learn from this video, and how will you use it?"),use:A(p.speak&&p.speak.use).map(String).slice(0,4)},
+      scene:{who:String((p.scene&&p.scene.who)||"Valentina"),scene:String((p.scene&&p.scene.scene)||"Valentina chats with the learner about this video and asks how she will use it in her life."),open:String((p.scene&&p.scene.open)||"Darling, tell me: what did you learn today?"),task:String((p.scene&&p.scene.task)||"Tell Valentina what you learned and how you'll use it.")}};
+    if(!o.notes.length)o.notes=[["The big idea",[v.t]]];
+    if(!o.move.steps.length)o.move.steps=["Read the lesson notes out loud.","Practise one tip from the video today."];
+    if(!o.speak.use.length)o.speak.use=o.words.slice(0,3).map(w=>w[0]);
+    Object.assign(v,o);genSave(v,o);delete GEN[v.id];tick();
+  })().catch(e=>{st.err=e||{};st.job=null;tick();throw e});
+  return st.job}
+function prepView(v,step){cur=null;const back=()=>land(v.land);
+  const draw=()=>{const st=GEN[v.id];
+    if(ready(v)){if(cur===null&&$("panel").classList.contains("open")&&document.getElementById("prep-"+v.id))lesson(v,step);return}
+    const err=st&&st.err;
+    panel(`${v.lab} · ${v.t}`,say(err?esc(aiErr(err)):"I'm studying this whole video for you: every sentence, cleaned and explained. Stay here or go study something else; I keep working while Bloom is open.")+
+      `<div id="prep-${v.id}" class="box" style="text-align:center"><div class="bar" style="height:14px"><i style="width:${Math.round((st?st.p:0)*100)}%"></i></div>
+      <p class="muted" style="margin:8px 0 0">${err?"":st?Math.round(st.p*100)+"% ready":"Starting…"}</p>
+      ${err?`<button class="btn" id="retry" style="margin-top:10px">Try again</button>`:""}</div>`,back);
+    if(err)$("retry").onclick=()=>{delete GEN[v.id].err;start()}};
+  const start=()=>{const j=genLesson(v);if(GEN[v.id])GEN[v.id].onTick=()=>{if(document.getElementById("prep-"+v.id))draw()};draw();j.catch(()=>{})};
+  start();
+}
+
+/* ---------- lesson ---------- */
+window.__bloom={lesson:(v,s)=>lesson(v,s),loadLand:k=>loadLand(k),V,LAND,ready:v=>ready(v)};
+let cur=null,curStep="lesson",pi=0;
+function lesson(v,step,via){fromLand=via||null;if(v.ref){const r=V.find(x=>x.id===v.ref);if(r)return lesson(r,step,v.land)}
+  if(!v.notes)return prepView(v,step);
+  if(cur!==v)pi=0;cur=v;curStep=step||STEPS.find(([s])=>!(S.done[v.id]||{})[s])?.[0]||"lesson";render()}
+function nav(){const d=S.done[cur.id]||{};return`<nav class="tabs" aria-label="Lesson stations">${STEPS.map(([s,l],i)=>`<button data-s="${s}" class="${d[s]?"ok":""}" ${s===curStep?'aria-current="true"':""}>${i+1}. ${l}</button>`).join("")}</nav>`}
+function nextBtn(){const i=STEPS.findIndex(s=>s[0]===curStep);return`<div class="row"><span></span><button class="btn" id="next">${i<STEPS.length-1?"Next: "+STEPS[i+1][1]+" →":"Back to the garden"}</button></div>`}
+const VIEW={},AFTER={};
+function render(){
+  stopSpeak();const v=cur;
+  panel(`${v.lab||"Lesson "+v.n} · ${v.t}`,nav()+VIEW[curStep](v)+nextBtn(),homeOf(v));
+  document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{curStep=b.dataset.s;render()});
+  const cb=document.querySelector(".tabs [aria-current]");cb&&cb.scrollIntoView({block:"nearest",inline:"center"});
+  $("next").onclick=()=>{const k=STEPS.findIndex(s=>s[0]===curStep);if(k<STEPS.length-1){curStep=STEPS[k+1][0];render()}else homeOf(cur)()};
+  (AFTER[curStep]||(()=>{}))(v);
+}
+
+/* 1 lesson notes */
+VIEW.lesson=v=>say("This is the whole video, explained simply. Read it like a story. Tap 🔊 to hear any part.")+
+  v.notes.map((s,i)=>`<div class="card"><div class="row" style="margin:0"><h4>${esc(s[0])}</h4><button class="spk" data-n="${i}" aria-label="Listen">${SPK}</button></div><ul>${s[1].map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")+
+  `<h3>Grammar spotlight</h3>${v.grammar.map(g=>`<div class="box lilac"><b>${esc(g[0])}</b><br>${esc(g[1])}</div>`).join("")}
+  <h3>Key words</h3><div>${v.words.map(w=>`<span class="w"><b>${esc(w[0])}</b> · ${esc(w[1])}<button data-w="${esc(w[0])}" class="${S.deck[w[0]]?"on":""}" aria-label="Save word">★</button></span>`).join("")}</div>
+  <div class="row"><span class="muted">Done reading?</span><button class="btn ghost" id="gotIt">I understand it</button></div>`;
+AFTER.lesson=v=>{
+  document.querySelectorAll(".card .spk").forEach(b=>b.onclick=()=>{const s=v.notes[+b.dataset.n];speak(s[0]+". "+s[1].join(" "))});
+  bindStars(v);
+  $("gotIt").onclick=e=>{mark(v,"lesson",2,e.target);curStep="read";render()};
+};
+function bindStars(v){document.querySelectorAll(".w button[data-w]").forEach(b=>b.onclick=()=>{const w=b.dataset.w;
+  if(S.deck[w]){delete S.deck[w];b.classList.remove("on")}else{const found=(v.words.find(x=>x[0]===w)||[w,b.dataset.m||""]);S.deck[w]={m:b.dataset.m||found[1]||"",ex:b.dataset.ex||"",n:0,due:0};b.classList.add("on");ev("word");toast("Saved to your words at The Cozy Bakery")}save()})}
+
+/* 2 read: paragraph by paragraph, sentence breakdowns */
+VIEW.read=v=>{const P=v.script,p=P[pi],ss=splitS(p),key=v.id+"-"+pi,bd=S.bd[key];
+  return say("We study every sentence. Tap a sentence to see its meaning, every new word, the grammar, and <i>why</i> she says it this way.")+
+  `<div class="pnav"><button class="btn ghost" id="pPrev" ${pi?"":"disabled"}>←</button><div class="pdots">${P.map((_,i)=>`<i class="${i===pi?"on":S.ans[v.id+"rd"+i]?"ok":""}"></i>`).join("")}</div><button class="btn ghost" id="pNext" ${pi<P.length-1?"":"disabled"}>→</button></div>
+  <div class="row" style="margin:0 0 8px"><b>Paragraph ${pi+1} of ${P.length}</b><button class="spk" id="pPlay" aria-label="Listen to the paragraph">${SPK}</button></div>
+  <div class="para" id="para">${ss.map((s,i)=>`<span class="s" data-i="${i}" tabindex="0">${esc(s)}</span>`).join(" ")}</div>
+  <div id="bdBox">${bd?bdHTML(bd,ss):`<div class="row"><span class="muted">Explanations are made once, then saved.</span><button class="btn" id="explain">Explain this paragraph</button></div>`}</div>
+  <div class="row"><span></span><button class="btn ghost" id="pDone">${pi<P.length-1?"Got it, next paragraph →":"Finished the script ✿"}</button></div>`};
+function bdHTML(bd,ss){return(bd.sentences||[]).map((s,i)=>`<div class="bd" id="bd${i}"><div class="row" style="margin:0"><p class="en">${esc(s.en||ss[i]||"")}</p><button class="spk" data-say="${i}" aria-label="Listen">${SPK}</button></div>
+  <dl><dt>Meaning</dt><dd>${esc(s.simple)}</dd>${s.grammar?`<dt>Grammar</dt><dd>${esc(s.grammar)}</dd>`:""}${s.why?`<dt>Why this way</dt><dd>${esc(s.why)}</dd>`:""}${s.chunk?`<dt>Steal this</dt><dd><b>${esc(s.chunk)}</b></dd>`:""}</dl>
+  ${(s.words||[]).length?`<div style="margin-top:6px">${s.words.map(w=>`<span class="w"><b>${esc(w.w)}</b> · ${esc(w.means)}${w.ar?` <span class="ar muted">${esc(w.ar)}</span>`:""}<button data-w="${esc(w.w)}" data-m="${esc(w.means)}" data-ex="${esc(s.en||"")}" class="${S.deck[w.w]?"on":""}" aria-label="Save word">★</button></span>`).join("")}</div>`:""}</div>`).join("")}
+async function loadBd(v,force){
+  const key=v.id+"-"+pi;if(S.bd[key]&&!force)return S.bd[key];
+  if(db&&uid){try{const sn=await db.doc("data/users/"+uid+"/bd-"+key).get();if(sn.exists){S.bd[key]=JSON.parse(JSON.stringify(sn.data()));save();return S.bd[key]}}catch(e){}}
+  const ss=splitS(v.script[pi]);
+  const prompt=`You are Valentina, a warm English teacher. Your student is an Egyptian woman, beginner to intermediate (A2-B1). She is studying the script of a YouTube video by ${v.by||"Malena Matisse"} about "${v.t}". She wants to understand EVERY sentence so well that she can say it herself.
+Explain each sentence below in VERY simple English (short words, short sentences, A2 level). For each sentence give:
+- simple: what it means, said more simply (1-2 short sentences)
+- words: every word or phrase an A2 learner may not know (also phrasal verbs and fixed expressions), each with a very simple English meaning and a 1-3 word Egyptian Arabic hint
+- grammar: the structure of the sentence explained simply (tense, why this form, linking words), 1-3 short sentences
+- why: why a native speaker says it this way (the feeling, the choice of word, what is natural), 1-2 short sentences
+- chunk: one useful phrase from the sentence she can reuse in her own life
+Sentences:
+${ss.map((s,i)=>(i+1)+". "+s).join("\n")}
+Reply with JSON only: {"sentences":[{"en":"the sentence exactly","simple":"...","words":[{"w":"...","means":"...","ar":"..."}],"grammar":"...","why":"...","chunk":"..."}]} with exactly ${ss.length} items in the same order.`;
+  const r=await ask(prompt,"default");S.bd[key]=r;save();
+  if(db&&uid){db.doc("data/users/"+uid+"/bd-"+key).set(JSON.parse(JSON.stringify(r))).catch(()=>{})}
+  return r;
+}
+AFTER.read=v=>{
+  const ss=splitS(v.script[pi]);
+  $("pPrev").onclick=()=>{pi--;render()};$("pNext").onclick=()=>{pi++;render()};
+  $("pPlay").onclick=()=>speak(v.script[pi],.9);
+  const showBd=bd=>{$("bdBox").innerHTML=bdHTML(bd,ss);document.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>speak(ss[+b.dataset.say]||"",.88));bindStars(v)};
+  if(S.bd[v.id+"-"+pi])showBd(S.bd[v.id+"-"+pi]);
+  const ex=$("explain");if(ex)ex.onclick=async()=>{ex.disabled=true;ex.textContent="Valentina is studying it…";
+    try{showBd(await loadBd(v))}catch(e){ex.disabled=false;ex.textContent="Explain this paragraph";toast(aiErr(e))}};
+  document.querySelectorAll(".para .s").forEach(s=>{const go=async()=>{document.querySelectorAll(".para .s").forEach(x=>x.classList.remove("on"));s.classList.add("on");speak(ss[+s.dataset.i],.88);
+      let el=$("bd"+s.dataset.i);if(!el&&$("explain")){$("explain").click();return}el&&el.scrollIntoView({block:"nearest",behavior:"smooth"})};
+    s.onclick=go;s.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();go()}}});
+  $("pDone").onclick=e=>{S.ans[v.id+"rd"+pi]=1;save();if(v.script.every((_,i)=>S.ans[v.id+"rd"+i]))mark(v,"read",4,e.target);
+    if(pi<v.script.length-1){pi++;render()}else{toast("You studied the whole script!");curStep="shadow";render()}};
+};
+
+/* 3 shadow: line by line + whole script */
+/* ---------- Shadowing Studio ----------
+   1 listen to the original (Play / Pause / Replay / Stop, normal or slow)
+   2 your voice: speak (words) and, where the browser allows it, a real voice recording
+   3 the correction desk: a big editable attempt
+   4 compare: original vs your attempt, side by side, unlimited tries, every try saved */
+let shMode="line",si=0;
+const norm=s=>String(s||"").toLowerCase().replace(/[’']/g,"'").replace(/[^a-z0-9' ]+/g," ").split(/\s+/).filter(Boolean);
+function diffWords(ref,att){const A=norm(ref),B=norm(att),n=A.length,m=B.length;const L=[];for(let i=0;i<=n;i++)L.push(new Uint16Array(m+1));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=A[i]===B[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  const ra=new Array(n).fill(0),rb=new Array(m).fill(0);let i=0,j=0;while(i<n&&j<m){if(A[i]===B[j]){ra[i]=1;rb[j]=1;i++;j++}else if(L[i+1][j]>=L[i][j+1])i++;else j++}
+  return{ra,rb,pct:n?Math.round(L[0][0]/n*100):0,missing:A.filter((_,k)=>!ra[k]),extra:B.filter((_,k)=>!rb[k])}}
+function compare(target,heard){const r=diffWords(target,heard);return{res:r.ra,pct:r.pct}}
+function colour(text,res,bad){let ti=0;return String(text).split(/\s+/).map(w=>{const n=norm(w).length;let cls="";if(n){cls=res.slice(ti,ti+n).every(Boolean)?"hit":(bad||"miss")}ti+=n;return`<span class="${cls}">${esc(w)}</span>`}).join(" ")}
+const shStore=v=>{S.sh[v.id]=S.sh[v.id]||{pos:[0,0],att:{}};return S.sh[v.id]};
+const myRec={};let recState=null;
+function playerHTML(id){return`<div class="ctrls" id="${id}"><button class="pri" data-a="play">▶ Play</button><button data-a="pause">⏸ Pause</button><button data-a="replay">↺ Replay</button><button data-a="stop">■ Stop</button>
+  <span class="speed" role="group" aria-label="Speed"><button data-r="0.9" aria-pressed="true">Normal</button><button data-r="0.7" aria-pressed="false">🐢 Slow</button></span></div>`}
+function bindPlayer(id,getText,stEl){const box=$(id);if(!box)return;let rate=.9;const B=a=>box.querySelector(`[data-a="${a}"]`);
+  const sync=()=>{if(!document.body.contains(box))return;const st=AUD.state,mine=box._mine&&AUD.eng!=="rec";const pl=mine&&st==="playing",pa=mine&&st==="paused";
+    B("play").textContent=pa?"▶ Resume":"▶ Play";B("pause").disabled=!pl;B("stop").disabled=!(pl||pa);if(stEl){stEl.textContent=pl?"Playing":pa?"Paused":"Ready";stEl.classList.toggle("on",pl)}};
+  const start=()=>{box._mine=1;speak(getText(),rate).then(()=>sync());sync()};
+  B("play").onclick=()=>{if(box._mine&&AUD.state==="paused"){resumeSpeak();sync()}else if(!(box._mine&&AUD.state==="playing"))start()};
+  B("pause").onclick=()=>{pauseSpeak();sync()};B("replay").onclick=()=>{stopSpeak();start()};B("stop").onclick=()=>{stopSpeak();box._mine=0;sync()};
+  box.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{rate=+b.dataset.r;box.querySelectorAll("[data-r]").forEach(x=>x.setAttribute("aria-pressed",x===b));if(box._mine&&AUD.state!=="idle"){stopSpeak();start()}});
+  const h=()=>{if(!document.body.contains(box)){document.removeEventListener("aud",h);return}if(AUD.state==="idle")box._mine=0;sync()};document.addEventListener("aud",h);
+  const he=e=>{if(!document.body.contains(box)){document.removeEventListener("auderr",he);return}if(!box._mine&&AUD.eng)return;let n=box.nextElementSibling;if(!n||!n.classList.contains("aerr")){n=document.createElement("p");n.className="aerr";n.setAttribute("role","alert");box.after(n)}n.textContent="⚠ "+e.detail.msg;setTimeout(()=>n.remove(),9000)};document.addEventListener("auderr",he);sync()}
+async function toggleRecord(key,btn,after){
+  if(recState){const r=recState;recState=null;r.mr.stop();return}
+  if(!navigator.mediaDevices||!window.MediaRecorder){toast("Voice recording isn't supported in this browser. Use Speak to check your words.");return}
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){btn.disabled=true;btn.textContent="🎙 Recording not allowed here";toast("This window doesn't allow voice recording. Speak still checks your words.");return}
+  stopSpeak();const chunks=[],mr=new MediaRecorder(stream);recState={mr,key};btn.classList.add("rec");btn.textContent="⏹ Stop recording";
+  mr.ondataavailable=e=>chunks.push(e.data);mr.onstop=()=>{stream.getTracks().forEach(t=>t.stop());if(myRec[key])URL.revokeObjectURL(myRec[key]);myRec[key]=URL.createObjectURL(new Blob(chunks,{type:mr.mimeType||"audio/webm"}));btn.classList.remove("rec");btn.textContent="⏺ Record again";after&&after()};mr.start()}
+VIEW.shadow=v=>{const st=shStore(v);if(st.pos){pi=Math.min(st.pos[0],v.script.length-1);si=st.pos[1]}
+  const seg=`<div class="seg" role="group"><button data-m="line" aria-pressed="${shMode==="line"}">Sentence studio</button><button data-m="full" aria-pressed="${shMode==="full"}">Whole talk</button></div>`;
+  if(shMode==="line")return say("Welcome to the studio, darling. <b>Listen</b> to the original, <b>say it</b> yourself, then fix your attempt on the desk and <b>compare</b>. Try as many times as you like: I save every try.")+seg+`<div id="studio"></div>`;
+  return say("The whole talk, like it's <b>yours</b>. Listen along (tap any paragraph to start there), then press <b>My turn</b>, say it all, fix the text on the desk and compare.")+seg+`<div id="studio"></div>`};
+AFTER.shadow=v=>{document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{stopSpeak();shMode=b.dataset.m;render()});shMode==="line"?drawLine(v):drawTalk(v)};
+function drawLine(v){const st=shStore(v),ss=splitS(v.script[pi]);si=Math.max(0,Math.min(si,ss.length-1));st.pos=[pi,si];save();
+  const key=pi+"-"+si,line=ss[si],a=st.att[key]||{tries:[],text:""};
+  const dot=(k,i)=>{const b=(st.att[pi+"-"+i]||{}).best;return`<button data-s="${i}" class="${i===si?"on ":""}${b>=85?"ok":b>=60?"mid":""}" aria-label="Sentence ${i+1}${b!=null?", best "+b+"%":""}">${i+1}</button>`};
+  $("studio").innerHTML=`<div class="pnav"><button class="btn ghost" id="pPrev" ${pi?"":"disabled"} aria-label="Previous paragraph">← ¶</button><span class="muted">Paragraph ${pi+1} of ${v.script.length}</span><button class="btn ghost" id="pNext" ${pi<v.script.length-1?"":"disabled"} aria-label="Next paragraph">¶ →</button></div>
+  <div class="pnav"><div class="sdots">${ss.map((_,i)=>dot(key,i)).join("")}</div></div>
+  <div class="studio">
+   <div class="deck"><h4>🎧 1 · The original voice<span class="st" id="ost">Ready</span></h4><p class="refline" id="line">${esc(line)}</p>${playerHTML("oplay")}</div>
+   <div class="deck"><h4>🎙 2 · Your voice<span class="st" id="yst">${myRec[v.id+key]?"Recorded":"Ready"}</span></h4>
+     <div class="ctrls">${micBtn("shMic")}<button id="recBtn">⏺ Record my voice</button><button id="myPlay" ${myRec[v.id+key]?"":"disabled"}>▶ Play my recording</button></div>
+     <p class="heard" id="heard">${dict?"Press Speak and say the sentence. I'll write what I hear on the desk below.":"No mic here? Type your attempt on the desk below."}</p></div>
+   <div class="deck desk"><h4>✍️ 3 · Correction desk<span class="st">${a.tries.length} ${a.tries.length===1?"try":"tries"}</span></h4>
+     <label class="muted" for="att">Your attempt. Fix anything the mic heard wrong, or rewrite it from memory, then check.</label>
+     <textarea id="att" spellcheck="false" placeholder="What you said…">${esc(a.text||"")}</textarea>
+     <div class="row" style="margin-top:10px"><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="clr">Clear</button><button class="btn ghost" id="hide1">${st.hide?"Show":"Hide"} the original</button></span><button class="btn" id="chk">Compare my attempt</button></div></div>
+   <div class="deck" id="cmpBox"><h4>⚖️ 4 · Compare</h4><div id="cmp"><p class="muted" style="margin:0">Your comparison appears here after you check.</p></div></div>
+  </div>
+  <div class="row"><button class="btn ghost" id="sPrev" ${si||pi?"":"disabled"}>← Previous</button><span class="muted">${Object.values(st.att).filter(x=>x.best>=60).length} sentences mastered</span><button class="btn" id="sNext">Next sentence →</button></div>`;
+  if(st.hide)$("line").style.filter="blur(7px)";
+  bindPlayer("oplay",()=>line,$("ost"));
+  const go=(np,ns)=>{stopSpeak();if(recState){recState.mr.stop();recState=null}if(micOn&&dict){micCb={};micReset();micStop()}pi=np;si=ns;drawLine(v);$("studio").scrollIntoView({block:"start",behavior:"smooth"})};
+  $("pPrev").onclick=()=>go(pi-1,0);$("pNext").onclick=()=>go(pi+1,0);
+  document.querySelectorAll(".sdots button").forEach(b=>b.onclick=()=>go(pi,+b.dataset.s));
+  $("sPrev").onclick=()=>{if(si>0)go(pi,si-1);else if(pi>0)go(pi-1,splitS(v.script[pi-1]).length-1)};
+  $("sNext").onclick=()=>{if(si<ss.length-1)go(pi,si+1);else if(pi<v.script.length-1)go(pi+1,0);else{toast("That was the last sentence! Try the whole talk.");shMode="full";render()}};
+  $("hide1").onclick=()=>{st.hide=!st.hide;save();$("line").style.filter=st.hide?"blur(7px)":"";$("hide1").textContent=(st.hide?"Show":"Hide")+" the original"};
+  const ta=$("att");ta.oninput=()=>{a.text=ta.value;st.att[key]=a;save()};
+  $("clr").onclick=()=>{ta.value="";a.text="";st.att[key]=a;save();ta.focus()};
+  const check=()=>{const txt=ta.value.trim();if(!txt){toast("Say it or type it first, darling.");return}
+    const r=diffWords(line,txt);a.text=txt;a.tries.push(r.pct);a.tries=a.tries.slice(-30);const first=!(a.best>=60);a.best=Math.max(a.best||0,r.pct);st.att[key]=a;save();
+    ev("shadow");if(r.pct>=85)ev("shadowGood");if(r.pct===100)ev("perfect");if(r.pct>=60&&first)count(v);
+    $("line").innerHTML=colour(line,r.ra);
+    $("cmp").innerHTML=`<div class="row" style="margin:0 0 10px"><span class="score">${r.pct}%</span><span class="muted" style="flex:1">${r.pct>=95?"Perfect. You are her echo!":r.pct>=85?"Beautiful. Almost word for word.":r.pct>=60?"Close! Look at the pink words, listen slowly, try again.":"Let's go slower: play it in 🐢 slow mode, say it piece by piece."}</span></div>
+      <div class="cmp"><div><b class="lab">Original</b>${colour(line,r.ra)}</div><div><b class="lab">Your attempt</b>${colour(txt,r.rb,"extra")}</div></div>
+      ${r.missing.length?`<p style="margin:10px 0 0"><b>You skipped:</b> ${r.missing.map(w=>`<span class="miss">${esc(w)}</span>`).join(" ")}</p>`:""}
+      ${r.extra.length?`<p style="margin:6px 0 0"><b>Different or extra:</b> ${r.extra.map(w=>`<span class="extra">${esc(w)}</span>`).join(" ")}</p>`:""}
+      <div class="tries">${a.tries.map((t,i)=>`<span class="${t>=85?"good":""}">Try ${i+1}: ${t}%</span>`).join("")}</div>
+      <div class="row"><button class="btn ghost" id="slowAgain">🐢 Hear it slowly</button><button class="btn" id="again">Try again</button></div>`;
+    $("slowAgain").onclick=()=>{$("oplay").querySelector('[data-r="0.7"]').click();$("oplay").querySelector('[data-a="replay"]').click()};
+    $("again").onclick=()=>{ta.value="";a.text="";save();const m=$("shMic");if(m&&!m.classList.contains("hide"))m.focus();else ta.focus();$("studio").scrollIntoView({behavior:"smooth"})};
+    $("cmpBox").scrollIntoView({block:"nearest",behavior:"smooth"})};
+  $("chk").onclick=check;ta.onkeydown=e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();check()}};
+  let heard="";
+  bindMic($("shMic"),{onStart:()=>{heard=""},onPartial:t=>{$("heard").textContent=(heard+" "+t).trim();$("yst").textContent="Listening…";$("yst").className="st rec"},
+    onFinal:t=>{heard=(heard+" "+t).trim();ta.value=heard;a.text=heard;st.att[key]=a;save()},
+    onEnd:()=>{$("yst").textContent="Ready";$("yst").className="st";if(heard){$("heard").textContent="I wrote what I heard on the desk. Fix it if I misheard, then compare.";check();heard=""}}});
+  const rk=v.id+key;$("recBtn").onclick=()=>toggleRecord(rk,$("recBtn"),()=>{$("myPlay").disabled=false;$("yst").textContent="Recorded"});
+  $("myPlay").onclick=()=>{if(myRec[rk])playRec(myRec[rk])};
+}
+function drawTalk(v){const st=shStore(v);st.talk=st.talk||{text:"",tries:[]};let from=0,playing=false;
+  $("studio").innerHTML=`<div class="studio"><div class="deck"><h4>🎧 1 · Listen along<span class="st" id="tst">Ready</span></h4>
+     <div class="ctrls" id="tctl"><button class="pri" id="tPlay">▶ Play</button><button id="tPause" disabled>⏸ Pause</button><button id="tStop" disabled>■ Stop</button>
+     <span class="speed" role="group" aria-label="Speed"><button data-r="0.9" aria-pressed="true">Normal</button><button data-r="0.72" aria-pressed="false">🐢 Slow</button></span></div>
+     <div class="full" id="full" style="margin-top:12px;max-height:46vh;overflow:auto">${v.script.map((p,i)=>`<p id="fp${i}" data-i="${i}" tabindex="0">${esc(p)}</p>`).join("")}</div></div>
+   <div class="deck"><h4>🎙 2 · My turn</h4><div class="ctrls">${micBtn("fMic").replace("<span> Speak</span>","<span> My turn</span>")}<button id="tRec">⏺ Record my voice</button><button id="tMy" ${myRec[v.id+"talk"]?"":"disabled"}>▶ Play my recording</button></div><p class="heard" id="theard"></p></div>
+   <div class="deck desk"><h4>✍️ 3 · Correction desk</h4><label class="muted" for="tatt">Everything you said appears here. Fix any word the mic got wrong, then compare.</label><textarea id="tatt" style="min-height:220px">${esc(st.talk.text)}</textarea>
+     <div class="row" style="margin-top:10px"><button class="btn ghost" id="tclr">Clear</button><button class="btn" id="tchk">Compare the whole talk</button></div></div>
+   <div class="deck"><h4>⚖️ 4 · Compare</h4><div id="tres"><p class="muted" style="margin:0">${st.talk.tries.length?"Your tries: "+st.talk.tries.map(t=>t+"%").join(" · "):"Your comparison appears here."}</p></div></div></div>`;
+  let rate=.9;const sync=()=>{if(!$("tPause"))return;const s2=AUD.state;$("tPause").disabled=!(playing&&s2==="playing");$("tStop").disabled=!playing;$("tPlay").textContent=playing&&s2==="paused"?"▶ Resume":"▶ Play";$("tst").textContent=!playing?"Ready":s2==="paused"?"Paused":"Playing";$("tst").classList.toggle("on",playing&&s2==="playing")};
+  const mark1=i=>{document.querySelectorAll(".full p").forEach(p=>p.classList.toggle("now",+p.dataset.i===i));const el=$("fp"+i);el&&el.scrollIntoView({block:"nearest",behavior:"smooth"})};
+  // a token check per line: speak() bumps AUD.tok, so we compare against our own lines
+  const runSafe=async()=>{stopSpeak();playing=true;sync();const my=Symbol();runSafe.cur=my;
+    for(let i=from;i<v.script.length;i++){if(runSafe.cur!==my||!$("full"))break;mark1(i);from=i;const ok=await speak(v.script[i],rate);if(runSafe.cur!==my||!ok)break;if(i===v.script.length-1)from=0}
+    if(runSafe.cur===my){playing=false;mark1(-1);sync()}};
+  $("tPlay").onclick=()=>{if(playing&&AUD.state==="paused"){resumeSpeak();sync()}else if(!playing)runSafe()};
+  $("tPause").onclick=()=>{pauseSpeak();sync()};$("tStop").onclick=()=>{runSafe.cur=null;stopSpeak();playing=false;mark1(-1);sync()};
+  document.querySelectorAll("#tctl [data-r]").forEach(b=>b.onclick=()=>{rate=+b.dataset.r;document.querySelectorAll("#tctl [data-r]").forEach(x=>x.setAttribute("aria-pressed",x===b));if(playing){runSafe.cur=null;stopSpeak();runSafe()}});
+  document.querySelectorAll(".full p").forEach(p=>{const f=()=>{from=+p.dataset.i;runSafe.cur=null;stopSpeak();runSafe()};p.onclick=f;p.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();f()}}});
+  const h=()=>{if(!$("tst")){document.removeEventListener("aud",h);return}sync()};document.addEventListener("aud",h);
+  const ta=$("tatt");ta.oninput=()=>{st.talk.text=ta.value;save()};$("tclr").onclick=()=>{ta.value="";st.talk.text="";save()};
+  $("tchk").onclick=()=>{const txt=ta.value.trim();if(!txt){toast("Say it or type it first.");return}const all=v.script.join(" "),r=diffWords(all,txt);
+    st.talk.tries.push(r.pct);st.talk.tries=st.talk.tries.slice(-20);save();ev("shadow",3);
+    let k=0;v.script.forEach((p,i)=>{const n=norm(p).length,el=$("fp"+i);if(el)el.innerHTML=colour(p,r.ra.slice(k,k+n));k+=n});
+    $("tres").innerHTML=`<div class="row" style="margin:0 0 8px"><span class="score">${r.pct}%</span><span class="muted" style="flex:1">${r.pct>=70?"You can really say her talk now!":"Do it again tomorrow: every time it gets smoother."} The paragraphs above now show green (said) and pink (missed) words.</span></div>
+      <div class="tries">${st.talk.tries.map((t,i)=>`<span class="${t>=70?"good":""}">Try ${i+1}: ${t}%</span>`).join("")}</div>`;
+    if(r.pct>=50){S.ans[v.id+"full"]=Math.max(r.pct,S.ans[v.id+"full"]||0);mark(v,"shadow",5,$("tres"))}};
+  let heard="";bindMic($("fMic"),{onPartial:t=>{$("theard").textContent="…"+(heard+" "+t).trim().split(" ").slice(-12).join(" ")},onFinal:t=>{heard=(heard+" "+t).trim();ta.value=(st.talk.text?st.talk.text+" ":"")+t;st.talk.text=ta.value;save()},onEnd:()=>{heard="";$("theard").textContent="Done. Fix the text if needed, then compare."}});
+  $("tRec").onclick=()=>toggleRecord(v.id+"talk",$("tRec"),()=>{$("tMy").disabled=false});$("tMy").onclick=()=>{if(myRec[v.id+"talk"])playRec(myRec[v.id+"talk"])};
+  sync()}
+function count(v){S.ans[v.id+"sh"]=(S.ans[v.id+"sh"]||0)+1;save();if(S.ans[v.id+"sh"]>=8)mark(v,"shadow",3)}
+
+/* 4 check */
+VIEW.quiz=v=>{
+  let test="";
+  if(v.test){test=S.arch!=null?`<div class="fb good" style="margin-bottom:14px"><b>Your archetype: ${esc(v.arch[S.arch][0])}</b><br>Your icons: ${esc(v.arch[S.arch][1])}<div class="row" style="margin-top:8px"><button class="btn ghost" id="retest">Take the test again</button></div></div>`
+    :`<div class="card lilac"><h4>The walking archetype test</h4><p class="muted" style="margin:0">The same 6 questions from the video. Choose what feels like you, or what you want to become.</p><div id="atest"></div></div>`}
+  return test+say("Answer from your head first, then read why. Every answer comes from the script.")+
+  v.quiz.map((q,i)=>{const a=S.ans[v.id+"q"+i];return`<div class="card"><p class="q">${i+1}. ${esc(q[0])}</p><div class="opts">${q[1].map((o,j)=>`<button class="opt${a!==undefined?(j===q[2]?" right":j===a?" wrong":""):""}" data-q="${i}" data-j="${j}" ${a!==undefined?"disabled":""}><b>${"abcd"[j]}</b>${esc(o)}</button>`).join("")}</div>${a!==undefined?`<div class="why">${esc(q[3])}</div>`:""}</div>`}).join("")+
+  `<div class="row"><span></span><button class="btn ghost" id="reQ">Try the questions again</button></div>`};
+AFTER.quiz=v=>{
+  document.querySelectorAll(".opt[data-q]").forEach(b=>b.onclick=()=>{const i=+b.dataset.q,j=+b.dataset.j;S.ans[v.id+"q"+i]=j;ev("quiz");if(j===v.quiz[i][2])petal(1,b);
+    if(v.quiz.every((_,k)=>S.ans[v.id+"q"+k]!==undefined))mark(v,"quiz",2,b);save();render()});
+  $("reQ").onclick=()=>{v.quiz.forEach((_,k)=>delete S.ans[v.id+"q"+k]);save();render()};
+  if(v.test&&S.arch==null){let k=0;const cnt=[0,0,0,0];
+    const r=()=>{if(k>=v.test.length){S.arch=cnt.indexOf(Math.max(...cnt));save();petal(2,$("atest"));render();return}
+      const t=v.test[k];$("atest").innerHTML=`<p class="q">${k+1}/6 · ${esc(t[0])}</p><div class="opts">${t[1].map((o,j)=>`<button class="opt" data-j="${j}"><b>${"ABCD"[j]}</b>${esc(o)}</button>`).join("")}</div>`;
+      $("atest").querySelectorAll(".opt").forEach(b=>b.onclick=()=>{cnt[+b.dataset.j]++;k++;r()})};r()}
+  const rt=$("retest");if(rt)rt.onclick=()=>{S.arch=null;save();render()};
+};
+
+/* 5 move */
+let tmr=null;
+VIEW.move=v=>{const m=v.move,st=S.ans[v.id+"mv"]||[];
+  return say(`Stand up, darling! This is where your body learns it. Music is optional, but it helps. ${m.min} minutes.`)+
+  `<div class="card"><h4>${esc(m.title)}</h4><div class="timer" id="tm">${m.min}:00</div><div class="row" style="justify-content:center;margin-top:0"><button class="btn" id="tgo">Start the timer</button></div>
+   ${m.steps.map((s,i)=>`<label class="chk"><input type="checkbox" data-i="${i}" ${st[i]?"checked":""}><span>${esc(s)}</span></label>`).join("")}</div>`};
+AFTER.move=v=>{clearInterval(tmr);tmr=null;let left=v.move.min*60;
+  $("tgo").onclick=e=>{if(tmr){clearInterval(tmr);tmr=null;e.target.textContent="Continue";return}e.target.textContent="Pause";
+    tmr=setInterval(()=>{left--;const el=$("tm");if(!el){clearInterval(tmr);tmr=null;return}el.textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");if(left<=0){clearInterval(tmr);tmr=null;el.textContent="Done!";toast("Time! Tick the steps you did.")}},1000)};
+  document.querySelectorAll(".chk input").forEach(c=>c.onchange=()=>{const st=S.ans[v.id+"mv"]||[];st[+c.dataset.i]=c.checked;S.ans[v.id+"mv"]=st;
+    if(v.move.steps.every((_,i)=>st[i]))mark(v,"move",3,c);else save()})};
+
+/* 6 speak */
+VIEW.speak=v=>{const sp=v.speak;
+  return say(`<b>${esc(sp.q)}</b><br>Speak for 30 to 60 seconds, or type. Think in English: don't translate in your head. Mistakes are welcome; I'll fix them and tell you why.`)+
+  `<div class="box">Try to use: ${sp.use.map(u=>`<span class="pill">${esc(u)}</span>`).join("")}</div>
+  <div class="box lilac"><b>Thinking in English:</b> start with a short opener (<i>I think… / Right now I… / After this lesson, I will…</i>) and keep your sentences short.</div>
+  <label for="spt" class="muted">Your answer (the mic writes it; you can edit)</label><textarea id="spt" placeholder="Start speaking or typing…">${esc(S.ans[v.id+"sp"]||"")}</textarea>
+  <div class="row">${micBtn("spMic")}<button class="btn" id="spCheck">Correct me</button></div><div id="spfb"></div>`};
+AFTER.speak=v=>{const ta=$("spt");let base=ta.value;
+  bindMic($("spMic"),{onStart:()=>{base=ta.value.trim()},onPartial:t=>{ta.value=(base+" "+t).trim()},onFinal:t=>{base=(base+" "+t).trim();ta.value=base}});
+  ta.oninput=()=>{base=ta.value};
+  $("spCheck").onclick=async()=>{const s=ta.value.trim(),fb=$("spfb");
+    if(s.split(/\s+/).length<8){fb.innerHTML=`<div class="fb">Say or write at least 8 words: two or three sentences.</div>`;return}
+    S.ans[v.id+"sp"]=s;save();$("spCheck").disabled=true;fb.innerHTML=`<div class="fb">Valentina is reading…</div>`;
+    const prompt=`You are Valentina, a warm but honest English teacher. Your student is an Egyptian woman (A2-B1) who finds speaking hard and wants to think in English. Explain everything in VERY simple English.
+Question: "${v.speak.q}" (lesson: ${v.t}). Target words: ${v.speak.use.join(", ")}.
+Her answer (maybe from speech-to-text: ignore missing punctuation and capitals, but fix wrong words and grammar):
+"""${s}"""
+Find every grammar, vocabulary, word-choice and word-order mistake, and anything that sounds translated from Arabic. Be honest: never praise a wrong sentence.
+JSON only: {"score":0-10,"good":"one honest simple sentence about what she did well","mistakes":[{"wrong":"exact part","right":"correct version","why":"short simple reason, name the rule"}],"corrected":"her whole answer corrected, same ideas","better":"a more natural version at B1 level, max 60 words","chunks":["2-4 useful phrases from the better version"],"think":"one simple tip for thinking in English, based on her mistakes"}`;
+    try{const r=await ask(prompt,"default");addNotes(r.mistakes,(v.lab||"Lesson "+v.n)+" · Speak");
+      fb.innerHTML=`<div class="fb ${(r.mistakes||[]).length?"":"good"}"><b>${Number(r.score)||0}/10</b><p style="margin:4px 0">${esc(r.good)}</p>
+       ${(r.mistakes||[]).map(m=>`<div class="mist"><s>${esc(m.wrong)}</s> → <ins>${esc(m.right)}</ins><div class="muted">${esc(m.why)}</div></div>`).join("")}
+       ${(r.mistakes||[]).length?`<p style="margin:12px 0 0"><b>Your answer, corrected:</b></p><p style="margin:0">${esc(r.corrected)}</p>`:""}
+       <p style="margin:12px 0 0"><b>A more natural version:</b> <button class="spk" id="sayBetter" aria-label="Listen">${SPK}</button></p><p style="margin:0">${esc(r.better)}</p>
+       <p style="margin:12px 0 0"><b>Phrases to keep:</b> ${(r.chunks||[]).map(c=>`<span class="pill">${esc(c)}</span>`).join("")}</p><p style="margin:12px 0 0">${esc(r.think)}</p></div>
+       <div class="box lilac">Now listen to the natural version and shadow it twice, out loud.</div>`;
+      $("sayBetter").onclick=()=>speak(r.better,.88);mark(v,"speak",3,fb);
+    }catch(e){fb.innerHTML=`<div class="fb">${aiErr(e)} Your answer is saved.</div>`}
+    $("spCheck").disabled=false};
+};
+
+/* 7 scene (role-play) */
+function chatUI(intro){return say(intro)+`<div class="chat" id="chat"></div><label for="cin" class="muted">Your reply</label><textarea id="cin" style="min-height:80px" placeholder="Type or speak…"></textarea>
+  <div class="row">${micBtn("cMic")}<span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="cEnd">Finish and review me</button><button class="btn" id="cSend">Send</button></span></div><div id="cfb"></div>`}
+function runChat({scene,who,open,src,key,onDone}){
+  const log=S.ans[key]||[{r:"ai",t:open}];let busy=false;
+  const draw=()=>{$("chat").innerHTML=log.map(m=>`<div class="msg ${m.r}">${esc(m.t)}${m.fix?`<span class="fix"><s>${esc(m.fix.wrong)}</s> → <b>${esc(m.fix.right)}</b> · ${esc(m.fix.why)}</span>`:""}</div>`).join("")};
+  draw();const ta=$("cin");let base="";
+  bindMic($("cMic"),{onStart:()=>{base=ta.value.trim()},onPartial:t=>{ta.value=(base+" "+t).trim()},onFinal:t=>{base=(base+" "+t).trim();ta.value=base}});
+  ta.oninput=()=>{base=ta.value};
+  const transcript=()=>log.map(m=>(m.r==="ai"?who:"Learner")+": "+m.t).join("\n");
+  $("cSend").onclick=async()=>{const t=ta.value.trim();if(!t||busy)return;busy=true;log.push({r:"me",t});ev("chat");ta.value="";base="";draw();$("cSend").disabled=true;
+    const prompt=`Role-play for an Egyptian woman learning English (A2-B1). You play ${who}: glamorous, warm, charismatic, a little playful, says "darling" sometimes. Scene: ${scene}
+Rules: stay in character; simple natural English, max 40 words; keep the scene moving; end with ONE question so she keeps talking; if she writes Arabic, ask her kindly to try in English.
+Check only her LAST message. If it has a real mistake (grammar, wrong word, Arabic-style phrase), give the most important one in very simple English; else null.
+Conversation:
+${transcript()}
+JSON only: {"reply":"your line","fix":null or {"wrong":"exact part","right":"correction","why":"short simple reason"}}`;
+    try{const r=await ask(prompt,"quick");if(r.fix&&r.fix.wrong){log[log.length-1].fix=r.fix;addNotes([r.fix],src)}log.push({r:"ai",t:String(r.reply||"")});S.ans[key]=log.slice(-30);save();draw();if($("chat"))speak(String(r.reply||""),.92);
+      if(log.filter(m=>m.r==="me").length===3)onDone&&onDone()}
+    catch(e){log.pop();ta.value=t;base=t;draw();toast(aiErr(e))}
+    busy=false;$("cSend").disabled=false;$("chat").lastElementChild?.scrollIntoView({block:"nearest"})};
+  ta.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("cSend").click()}};
+  $("cEnd").onclick=async()=>{if(log.filter(m=>m.r==="me").length<2){toast("Reply at least twice first.");return}
+    $("cEnd").disabled=true;$("cfb").innerHTML=`<div class="fb">Valentina is reviewing…</div>`;
+    const prompt=`You are an honest, warm English teacher. Review the learner's lines in this role-play (Egyptian woman, A2-B1). Use very simple English. Scene: ${scene}
+${transcript()}
+JSON only: {"score":0-10,"good":"honest simple sentence about what went well","mistakes":[{"wrong":"...","right":"...","why":"short simple reason"}],"phrases":["3 natural phrases she could use in this scene"],"next":"one concrete thing to practise next time"}
+Max 5 mistakes, the most important, no repeats.`;
+    try{const r=await ask(prompt,"default");addNotes(r.mistakes,src);
+      $("cfb").innerHTML=`<div class="fb"><b>Scene score: ${Number(r.score)||0}/10</b><p style="margin:4px 0">${esc(r.good)}</p>${(r.mistakes||[]).map(m=>`<div class="mist"><s>${esc(m.wrong)}</s> → <ins>${esc(m.right)}</ins><div class="muted">${esc(m.why)}</div></div>`).join("")}
+       <p style="margin:12px 0 0"><b>Phrases for this scene:</b></p>${(r.phrases||[]).map(p=>`<span class="pill">${esc(p)}</span>`).join("")}<p style="margin:12px 0 0">${esc(r.next)}</p></div>
+       <div class="row"><button class="btn ghost" id="cNew">Start the scene again</button></div>`;
+      $("cNew").onclick=()=>{S.ans[key]=null;save();onDone&&onDone(true)};onDone&&onDone();
+    }catch(e){$("cfb").innerHTML=`<div class="fb">${aiErr(e)}</div>`}
+    $("cEnd").disabled=false};
+}
+VIEW.scene=v=>chatUI(`<b>The scene:</b> ${esc(v.scene.task)}<br>Reply in English. Each reply gets a small correction under it. After 3 replies the scene counts; press <b>Finish and review me</b> for your score.`);
+AFTER.scene=v=>runChat({scene:v.scene.scene,who:v.scene.who,open:v.scene.open,src:(v.lab||"Lesson "+v.n)+" · Scene",key:v.id+"chat",onDone:reset=>{if(reset===true)return render();mark(v,"scene",3,$("chat"))}});
+
+/* ---------- Tea Salon ---------- */
+const TOPICS=["My day","My dream life","A woman I admire","My style","A trip I dream of","My self-care routine","How I want to walk into a room"];
+function salon(topic){
+  if(!topic){panel("Berry Café",say("No lesson here, darling. Just tea and talk. Pick a topic and we chat in English. I'll fix your mistakes softly.")+
+    `<div>${TOPICS.map((t,i)=>`<button class="vid" data-i="${i}"><span class="n">☕</span><span style="flex:1"><b>${esc(t)}</b></span></button>`).join("")}</div>`,null);
+    document.querySelectorAll(".vid[data-i]").forEach(b=>b.onclick=()=>salon(TOPICS[+b.dataset.i]));return}
+  panel("Berry Café · "+topic,chatUI("Talk freely. Every reply gets a little correction, and at the end I review the whole chat."),()=>salon());
+  runChat({scene:`Tea time in a pink salon. Valentina, a glamorous, warm, curious diva, chats with her friend about: ${topic}. Ask about feelings and details; share a little about yourself too.`,who:"Valentina",open:`Tea is ready, darling! So… ${topic.toLowerCase()}. Tell me everything.`,src:"Tea Salon",key:"salon_"+topic,onDone:r=>{if(r===true)salon(topic)}});
+}
+
+/* ---------- Mirror Room ---------- */
+function mirror(tab){
+  tab=tab||"mist";const n=S.notes,words=Object.keys(S.deck);
+  const seg=`<div class="seg"><button data-t="mist" aria-pressed="${tab==="mist"}">My mistakes (${n.length})</button><button data-t="words" aria-pressed="${tab==="words"}">My words (${words.length})</button></div>`;
+  if(tab==="words"){
+    panel("The Cozy Bakery · My words",say(words.length?"Your saved words. Look at the word, say its meaning out loud, then flip. Be honest with yourself!":"Tap ★ next to any word in a lesson, and it comes here.")+seg+(words.length?`<div id="fc"></div><h3>All words</h3><div>${words.map(w=>`<span class="w"><b>${esc(w)}</b> · ${esc(S.deck[w].m)}<button data-w="${esc(w)}" class="on" aria-label="Remove">★</button></span>`).join("")}</div>`:""),null);
+    document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>mirror(b.dataset.t));
+    document.querySelectorAll(".w button").forEach(b=>b.onclick=()=>{delete S.deck[b.dataset.w];save();mirror("words")});
+    if(words.length){const now=Date.now();const due=words.filter(w=>(S.deck[w].due||0)<=now).sort(()=>Math.random()-.5);
+      const card=()=>{const w=due.shift();if(!w){$("fc").innerHTML=`<div class="fb good">All caught up! Come back tomorrow.</div>`;return}const d=S.deck[w];
+        $("fc").innerHTML=`<div class="flash"><div class="big">${esc(w)}</div><div id="back" class="hide"><p>${esc(d.m)}</p>${d.ex?`<p class="muted">${esc(d.ex)}</p>`:""}</div></div>
+         <div class="row"><button class="spk" id="fs" aria-label="Listen">${SPK}</button><span style="display:flex;gap:8px" id="fbtns"><button class="btn" id="flip">Flip</button></span></div>`;
+        $("fs").onclick=()=>speak(w+". "+(d.ex||""),.9);
+        $("flip").onclick=()=>{$("back").classList.remove("hide");$("fbtns").innerHTML=`<button class="btn ghost" id="again">Again</button><button class="btn" id="knew">I knew it</button>`;
+          $("again").onclick=()=>{d.n=0;d.due=Date.now()+6e4;save();card()};
+          $("knew").onclick=e=>{ev("review");d.n=(d.n||0)+1;d.due=Date.now()+[1,3,7,14,30][Math.min(4,d.n-1)]*864e5;petal(1,e.target);card()}}};card()}
+    return}
+  panel("The Cozy Bakery · My mistakes",say(n.length?"Every mistake you made, fixed and explained. Reviewing these is worth more than a new lesson, darling.":"No mistakes saved yet. When you speak or play a scene, your corrections come here.")+seg+
+   (n.length?`<div class="row" style="margin:0 0 10px"><span class="muted">${n.length} saved</span><button class="btn" id="mQuiz">Test me on 5</button></div><div id="mq"></div>`+
+   n.slice(0,80).map((m,i)=>`<div class="mist" style="background:var(--cream)"><div class="row" style="margin:0"><span><s>${esc(m.w)}</s> → <ins>${esc(m.r)}</ins></span><button class="spk" data-i="${i}" aria-label="Listen">${SPK}</button></div><div>${esc(m.why)}</div><small class="muted">${esc(m.src)}</small></div>`).join(""):""),null);
+  document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>mirror(b.dataset.t));
+  document.querySelectorAll(".mist .spk").forEach(b=>b.onclick=()=>speak(n[+b.dataset.i].r));
+  const mq=$("mQuiz");if(mq)mq.onclick=()=>{const pick=[...n].sort(()=>Math.random()-.5).slice(0,5);let k=0,ok=0;
+    const r=()=>{if(k>=pick.length){$("mq").innerHTML=`<div class="fb ${ok===pick.length?"good":""}">You fixed ${ok} of ${pick.length}.</div>`;if(ok)petal(ok,$("mq"));return}
+      const m=pick[k];$("mq").innerHTML=`<div class="card"><p class="muted">Fix this (type or say the correct version):</p><p class="q"><s>${esc(m.w)}</s></p><textarea id="mi" style="min-height:60px"></textarea><div class="row">${micBtn("mMic")}<span style="display:flex;gap:8px"><button class="btn ghost" id="mShow">Show me</button><button class="btn" id="mOk">Check</button></span></div><div id="mr"></div></div>`;
+      let base="";bindMic($("mMic"),{onStart:()=>{base=$("mi").value.trim()},onPartial:t=>{$("mi").value=(base+" "+t).trim()},onFinal:t=>{base=(base+" "+t).trim();$("mi").value=base}});
+      const next=()=>{k++;setTimeout(r,1600)};
+      $("mShow").onclick=()=>{$("mr").innerHTML=`<p><b>${esc(m.r)}</b></p><p class="muted">${esc(m.why)}</p>`;next()};
+      $("mOk").onclick=()=>{const a=norm($("mi").value).join(" "),b=norm(m.r).join(" ");const good=a===b||(a.length>3&&b.includes(a))||(b.length>3&&a.includes(b));if(good)ok++;
+        $("mr").innerHTML=good?`<div class="fb good">Correct!</div>`:`<div class="fb">The right version: <b>${esc(m.r)}</b></div>`;next()}};r()};
+}
+}
+</script>
+</body>
+</html>
