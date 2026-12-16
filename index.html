@@ -377,7 +377,7 @@ function wireMic(){if(micWired||!dict)return;micWired=true;
   dict.onState(({state,reason})=>{if(state!=="idle")return;micStopping=false;
     if(micOn){const cb=micCb,end=cb.onEnd;micReset();micCall(end);
       if(!cb._got&&reason!=="hidden")toast(reason==="not_granted"?"The browser blocked the microphone. Click the 🔒 next to the address, allow the Microphone, then press Speak again.":
-        reason==="error"?"I can't reach your microphone. Check it's plugged in and chosen in your computer's sound settings, then try again.":
+        reason==="asr_failed"?"I recorded you but couldn't write the words this time. Check your internet the first time (Valentina's ears download once), then try again.":reason==="error"?"I can't reach your microphone. Check it's plugged in and chosen in your computer's sound settings, then try again.":
         "I didn't hear any words. Speak a little louder and closer to the mic, then press Stop when you finish.")}
     autoRecStop(true);
     if(reason==="hidden")toast("The mic stopped because the page was hidden. Press Speak again.")});}
@@ -407,7 +407,7 @@ async function ask(prompt,tier,fb){
   if(sample.json)return await sample.json(prompt,{modelTier:tier||"default",cache:false});
   const o=await sample(prompt,{modelTier:tier||"default",cache:false});return JSON.parse(o.text.slice(o.text.indexOf("{"),o.text.lastIndexOf("}")+1));
 }
-const aiErr=e=>e&&e.code==="rate_limited"?"Too many requests. Wait a minute and try again.":e&&e.code==="not_granted"?"AI help is turned off here.":e&&e.code==="none"?"Valentina's free AI needs Chrome or Edge on a computer (it runs on your device). Corrections still work with the free grammar checker.":"That didn't work this time. Try again.";
+const aiErr=e=>e&&e.code==="rate_limited"?"Too many requests. Wait a minute and try again.":e&&e.code==="not_granted"?"AI help is turned off here.":e&&e.code==="bad_key"?"Your Google AI key stopped working. Press the button again to paste a new one.":e&&e.code==="none"?"Valentina's AI is off. Press the button again to turn it on (free, 2 minutes). Corrections still work with the free grammar checker.":"That didn't work this time. Try again.";
 function addNotes(list,src){(list||[]).forEach(m=>{if(m&&m.wrong&&m.right)S.notes.unshift({w:String(m.wrong),r:String(m.right),why:String(m.why||m.why_ar||""),src,t:Date.now()})});S.notes=S.notes.slice(0,300);save()}
 
 /* ---------- 3D world ---------- */
@@ -1130,7 +1130,8 @@ AFTER.read=v=>{
    3 the correction desk: a big editable attempt
    4 compare: original vs your attempt, side by side, unlimited tries, every try saved */
 let shMode="line",si=0;
-const norm=s=>String(s||"").toLowerCase().replace(/[’']/g,"'").replace(/[^a-z0-9' ]+/g," ").split(/\s+/).filter(Boolean);
+const NUMW={"0":"zero","1":"one","2":"two","3":"three","4":"four","5":"five","6":"six","7":"seven","8":"eight","9":"nine","10":"ten","11":"eleven","12":"twelve","13":"thirteen","14":"fourteen","15":"fifteen","16":"sixteen","17":"seventeen","18":"eighteen","19":"nineteen","20":"twenty","30":"thirty","40":"forty","50":"fifty","60":"sixty","70":"seventy","80":"eighty","90":"ninety","100":"hundred","okay":"ok"};
+const norm=s=>String(s||"").toLowerCase().replace(/[’']/g,"'").replace(/[^a-z0-9' ]+/g," ").split(/\s+/).filter(Boolean).map(w=>NUMW[w]||w);
 function diffWords(ref,att){const A=norm(ref),B=norm(att),n=A.length,m=B.length;const L=[];for(let i=0;i<=n;i++)L.push(new Uint16Array(m+1));
   for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=A[i]===B[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
   const ra=new Array(n).fill(0),rb=new Array(m).fill(0);let i=0,j=0;while(i<n&&j<m){if(A[i]===B[j]){ra[i]=1;rb[j]=1;i++;j++}else if(L[i+1][j]>=L[i][j+1])i++;else j++}
@@ -1153,20 +1154,22 @@ function bindPlayer(id,getText,stEl){const box=$(id);if(!box)return;let rate=.9;
 async function toggleRecord(key,btn,after){
   if(recState){const r=recState;recState=null;r.mr.stop();return}
   if(!navigator.mediaDevices||!window.MediaRecorder){toast("Voice recording isn't supported in this browser. Use Speak to check your words.");return}
-  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){btn.disabled=true;btn.textContent="🎙 Recording not allowed here";toast("This window doesn't allow voice recording. Speak still checks your words.");return}
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia(window.BloomMic?BloomMic.constraints():{audio:true})}catch(e){btn.disabled=true;btn.textContent="🎙 Recording not allowed here";toast("This window doesn't allow voice recording. Speak still checks your words.");return}
   stopSpeak();const chunks=[],mr=new MediaRecorder(stream);recState={mr,key};btn.classList.add("rec");btn.textContent="⏹ Stop recording";
   mr.ondataavailable=e=>chunks.push(e.data);mr.onstop=()=>{stream.getTracks().forEach(t=>t.stop());if(myRec[key])URL.revokeObjectURL(myRec[key]);myRec[key]=URL.createObjectURL(new Blob(chunks,{type:mr.mimeType||"audio/webm"}));btn.classList.remove("rec");btn.textContent="⏺ Record again";after&&after()};mr.start()}
 /* Speak also records your voice (computers; phones can't share the mic), so one button does everything */
-const canAutoRec=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder)&&!/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+const viaDict=()=>!!(dict&&dict.records);
+const canAutoRec=!!(dict&&dict.records)||!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder)&&!/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 let autoRec=null;
-function autoRecStart(key){autoRecStop(true);if(!canAutoRec)return;const me={key,chunks:[],dead:false,discard:false};autoRec=me;
-  navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{if(me.dead){stream.getTracks().forEach(t=>t.stop());return}
+function autoRecStart(key){autoRecStop(true);if(viaDict()){autoRec={key,viaDict:true};return}if(!canAutoRec)return;const me={key,chunks:[],dead:false,discard:false};autoRec=me;
+  navigator.mediaDevices.getUserMedia(window.BloomMic?BloomMic.constraints():{audio:true}).then(stream=>{if(me.dead){stream.getTracks().forEach(t=>t.stop());return}
     let mr;try{mr=new MediaRecorder(stream)}catch(e){stream.getTracks().forEach(t=>t.stop());return}me.mr=mr;
     mr.ondataavailable=e=>{if(e.data&&e.data.size)me.chunks.push(e.data)};
     me.done=new Promise(res=>{mr.onstop=()=>{stream.getTracks().forEach(t=>t.stop());
       if(!me.discard&&me.chunks.length){if(myRec[key])URL.revokeObjectURL(myRec[key]);myRec[key]=URL.createObjectURL(new Blob(me.chunks,{type:mr.mimeType||"audio/webm"}));res(true)}else res(false)}});
     mr.start()}).catch(()=>{me.dead=true})}
-function autoRecStop(discard){const me=autoRec;if(!me)return Promise.resolve(false);autoRec=null;me.dead=true;me.discard=!!discard;
+function autoRecStop(discard){const me=autoRec;if(!me)return Promise.resolve(false);autoRec=null;
+  if(me.viaDict){if(discard||!dict.lastBlob)return Promise.resolve(false);if(myRec[me.key])URL.revokeObjectURL(myRec[me.key]);myRec[me.key]=URL.createObjectURL(dict.lastBlob);return Promise.resolve(true)}me.dead=true;me.discard=!!discard;
   if(me.mr&&me.mr.state!=="inactive"){try{me.mr.stop()}catch(e){return Promise.resolve(false)}return me.done}return Promise.resolve(false)}
 VIEW.shadow=v=>{const st=shStore(v);if(st.pos){pi=Math.min(st.pos[0],v.script.length-1);si=st.pos[1]}
   const seg=`<div class="seg" role="group"><button data-m="line" aria-pressed="${shMode==="line"}">Sentence studio</button><button data-m="full" aria-pressed="${shMode==="full"}">Whole talk</button></div>`;
