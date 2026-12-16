@@ -101,7 +101,7 @@ ASR.toMono=(b)=>toMono16k(b);
 const HALL=/^(thank(s| you)( so much)? for watching|thanks for watching|please subscribe|subscribe|you|thank you|bye|okay|\.+)[.!]*$/i;
 const nWords=t=>String(t||"").split(/\s+/).filter(Boolean).length;
 async function bestText(audio,me){
-  const sec=Math.max(0.5,(me.voiced||0)*0.08),bad=t=>!t||HALL.test(t.trim())||(sec>2.5&&nWords(t)<sec*0.5);
+  const sec=me.metered?Math.max(0.5,(me.voiced||0)*0.08):0.5,bad=t=>!t||HALL.test(t.trim())||(sec>2.5&&nWords(t)<sec*0.5);
   const pad=n=>{const z=new Float32Array(audio.length+2*n);z.set(audio,n);return z};
   const tries=[()=>audio.slice(0),()=>pad(8000),()=>pad(16000)];let best="";
   for(const mk of tries){const t=cleanASR(await ASR.run(mk()));if(!bad(t))return t;if(t&&!HALL.test(t.trim())&&nWords(t)>nWords(best))best=t}
@@ -125,26 +125,27 @@ function makeDictation(){
     const stream=await openMic(id);me.stream=stream;
     const tr=stream.getAudioTracks()[0];const used=tr&&tr.getSettings?tr.getSettings().deviceId:"";
     let mr;try{mr=new MediaRecorder(stream)}catch(e){stream.getTracks().forEach(t=>t.stop());throw{code:"other",message:"recorder"}}
-    me.mr=mr;me.chunks=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)me.chunks.push(e.data)};mr.start(250);
-    const AC=window.AudioContext||window.webkitAudioContext;
-    try{const ac=new AC();me.ac=ac;const src=ac.createMediaStreamSource(stream),an=ac.createAnalyser();an.fftSize=1024;src.connect(an);
+    me.mr=mr;me.chunks=[];me.t0=me.t0||Date.now();mr.ondataavailable=e=>{if(e.data&&e.data.size)me.chunks.push(e.data)};mr.start(250);
+    try{const ac=me.ac;if(!ac)throw 0;if(ac.state!=="running")ac.resume().catch(()=>{});const src=ac.createMediaStreamSource(stream),an=ac.createAnalyser();an.fftSize=1024;src.connect(an);
       const d=new Float32Array(an.fftSize);let quiet=0;const t0=Date.now();
       me.meter=setInterval(()=>{an.getFloatTimeDomainData(d);let s=0;for(let i=0;i<d.length;i++)s+=d[i]*d[i];const rms=Math.sqrt(s/d.length);
         me.peak=Math.max(me.peak||0,rms);pill.level(Math.min(1,rms*6));
-        if(rms>0.012){me.voiced=(me.voiced||0)+1;quiet=0}else quiet++;
-        if(Date.now()-t0>3500&&!(me.voiced>2)&&!me.warned){me.warned=1;pill.say("I can't hear anything from this mic. Pick your headset mic below, or speak closer.")}
+        if(rms>0.004){me.voiced=(me.voiced||0)+1;quiet=0}else quiet++;
+        if(ac.state==="running")me.metered=true;
+        if(Date.now()-t0>3500&&ac.state==="running"&&!(me.voiced>2)&&!me.warned){me.warned=1;pill.say("I can't hear anything from this mic. Pick your headset mic below, or speak closer.")}
         if(me.voiced>2&&me.warned===1){me.warned=2;pill.say("I can hear you now. Speak, then press Stop.")}},80)}catch(e){}
     const devs=await micList();
     pill.show(devs,used||id,async nid=>{micSet(nid);if(cur!==me)return;
       // switch mic while recording: restart cleanly on the new one
-      clearInterval(me.meter);try{me.mr.onstop=null;me.mr.stop()}catch(e){}me.stream.getTracks().forEach(t=>t.stop());try{me.ac&&me.ac.close()}catch(e){}
+      clearInterval(me.meter);try{me.mr.onstop=null;me.mr.stop()}catch(e){}me.stream.getTracks().forEach(t=>t.stop());
       me.peak=0;me.voiced=0;me.warned=0;try{await begin(me,nid)}catch(e){pill.say("That mic didn't open. Pick another one.")}});
     if(used&&used!==micGet()&&!id)micSet(used)}
   api.start=function(){
     if(cur)return Promise.reject({code:"busy"});
     const me={};cur=me;
+    try{const AC=window.AudioContext||window.webkitAudioContext;me.ac=new AC();me.ac.resume().catch(()=>{})}catch(e){}
     return begin(me,micGet()).then(()=>{liveWords(me);fire("s",{state:"listening"});ASR.load().catch(()=>{})},
-      e=>{cur=null;pill.hide();const n=e&&e.name;
+      e=>{cur=null;pill.hide();try{me.ac&&me.ac.close()}catch(x){}const n=e&&e.name;
         throw n==="NotAllowedError"||n==="SecurityError"?{code:"not_granted"}:n==="NotFoundError"||n==="OverconstrainedError"?{code:"no_mic"}:n==="NotReadableError"?{code:"no_mic"}:(e&&e.code?e:{code:"other",message:String(e)})})};
   api.stop=function(){
     const me=cur;if(!me)return Promise.resolve();if(me.stopping)return new Promise(r=>stopWait.push(r));me.stopping=true;
@@ -155,7 +156,8 @@ function makeDictation(){
       clearInterval(me.meter);
       const after=async()=>{me.stream.getTracks().forEach(t=>t.stop());try{me.ac&&me.ac.close()}catch(e){}
         const blob=new Blob(me.chunks,{type:(me.mr&&me.mr.mimeType)||"audio/webm"});api.lastBlob=me.chunks.length?blob:null;
-        if(!me.chunks.length||!(me.voiced>2)){finish("no_speech","");return}
+        me.secs=(Date.now()-(me.t0||Date.now()))/1000;
+        if(!me.chunks.length||me.secs<0.6||(me.metered&&(me.peak||0)<0.002)){finish("no_speech","");return}
         pill.work(ASR.state==="ready"?"Writing down what you said…":"Getting Valentina's ears ready (first time only, about 110 MB)…");
         const tw=setTimeout(()=>{if(ASR.state==="ready")pill.work("Still writing… long talks take a little while.")},12000);
         try{const audio=await toMono16k(blob);pill.work("Writing down what you said…");
@@ -202,10 +204,13 @@ const BTN="padding:9px 14px;border-radius:999px;border:0;background:#d6336c;colo
       BTN2="padding:9px 12px;border-radius:999px;border:1px solid #e2b3c6;background:#fff;color:#5a2440;cursor:pointer;min-height:40px";
 let setupOpen=null,declined=0;
 function aiSetup(force){
-  if(setupOpen)return setupOpen;if(declined&&!force&&Date.now()-declined<45000)return Promise.resolve(null);
+  if(setupOpen)return setupOpen;
   setupOpen=new Promise(res=>{const el=ui();el.style.display="block";
+    let bg=document.getElementById("laibg");if(!bg){bg=document.createElement("div");bg.id="laibg";bg.style.cssText="position:fixed;inset:0;z-index:99998;background:rgba(40,10,25,.45)";document.body.appendChild(bg)}bg.style.display="block";
+    el.style.top="50%";el.style.bottom="auto";el.style.transform="translate(-50%,-50%)";
     const gpu=!!navigator.gpu&&!/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
     el.innerHTML=`<b style="font-size:16px">Turn on Valentina's AI (free)</b>
+    <p dir="rtl" lang="ar" style="margin:6px 0;padding:8px 10px;background:#fde7ef;border-radius:10px">الشرح والتصحيح محتاجين مفتاح مجاني من جوجل. اعمليه مرة واحدة بس: افتحي الرابط تحت، اعملي Create API key، انسخي المفتاح والزقيه هنا ودوسي Save.</p>
     <p style="margin:6px 0">She explains every paragraph, the grammar, and corrects your speaking. It uses Google's free AI with your own free key. Two minutes, once:</p>
     <ol style="margin:0 0 8px 18px;padding:0"><li>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:#b0245a;font-weight:700">aistudio.google.com/apikey</a> and sign in with your Google account.</li>
     <li>Press <b>Create API key</b>, then copy the key.</li><li>Paste it here and press Save.</li></ol>
@@ -213,7 +218,7 @@ function aiSetup(force){
     <input id="gk" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…" style="display:block;width:100%;box-sizing:border-box;margin:4px 0 4px;padding:10px;border-radius:10px;border:1px solid #e2b3c6;font:14px monospace">
     <p id="gmsg" style="margin:0 0 8px;font-size:13px">The key is saved only in this browser, on this device. Don't share it with anyone.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">${gpu?`<button id="laiLocal" style="${BTN2}">Use on-device AI (2 GB)</button>`:""}<button id="laiNo" style="${BTN2}">Not now</button><button id="laiSave" style="${BTN}">Save</button></div>`;
-    const end=v=>{setupOpen=null;declined=(v!=="gemini"&&v!=="local")?Date.now():0;if(v!=="local")el.style.display="none";res(v)};
+    const end=v=>{setupOpen=null;const b=document.getElementById("laibg");if(b)b.style.display="none";el.style.top="";el.style.bottom="18px";el.style.transform="translateX(-50%)";if(v!=="local")el.style.display="none";res(v)};
     el.querySelector("#laiNo").onclick=()=>end(null);
     const lb=el.querySelector("#laiLocal");if(lb)lb.onclick=()=>{LS.set(AIMODE,"local");end("local")};
     el.querySelector("#laiSave").onclick=async()=>{const k=el.querySelector("#gk").value.trim(),msg=el.querySelector("#gmsg");
