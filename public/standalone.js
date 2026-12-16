@@ -30,42 +30,148 @@ function makeTTS(){
     onState(f){listeners.push(f)}};
 }
 
-/* ---------- microphone (speech to text) ---------- */
+/* ---------- microphone (speech to text) ----------
+   Records the chosen mic, shows a live level, then writes the words with Whisper,
+   a speech model that runs inside this browser (asr/). Works in any modern browser,
+   needs no Google service. The browser's own recogniser, where there is one, only
+   adds live words while you speak. */
 const MOBILE=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+const MIC_KEY="bloom-mic";
+const ASR={worker:null,state:"idle",pct:0,wait:{},seq:0,loadP:null,
+  get(){if(this.worker)return this.worker;
+    const w=new Worker(new URL("asr/asr-worker.js",document.baseURI),{type:"module"});this.worker=w;
+    w.onmessage=e=>{const m=e.data||{};
+      if(m.type==="progress"){this.pct=m.pct;pill.loadPct(m.pct)}
+      else if(m.type==="loaded"){this.state="ready";const f=this.onLoaded;this.onLoaded=null;f&&f()}
+      else if(m.id!=null&&this.wait[m.id]){const p=this.wait[m.id];delete this.wait[m.id];m.type==="result"?p.res(m.text):p.rej(m.message)}
+      else if(m.type==="error"&&this.onLoadErr){const f=this.onLoadErr;this.onLoadErr=null;f(m.message)}};
+    w.onerror=e=>{const all=this.wait;this.wait={};Object.values(all).forEach(p=>p.rej("worker"));this.worker=null;this.loadP=null;this.state="idle";
+      if(this.onLoadErr){const f=this.onLoadErr;this.onLoadErr=null;f("worker")}};
+    return w},
+  load(){if(this.loadP)return this.loadP;this.state="loading";
+    this.loadP=new Promise((res,rej)=>{this.onLoaded=res;this.onLoadErr=m=>{this.loadP=null;this.state="idle";rej(m)};this.get().postMessage({type:"load"})});return this.loadP},
+  run(audio){return this.load().then(()=>new Promise((res,rej)=>{const id=++this.seq;this.wait[id]={res,rej};this.get().postMessage({type:"run",id,audio},[audio.buffer])}))}};
+window.BloomASR=ASR;
+
+/* the small bar that shows which mic is listening and how loud it hears you */
+const pill=(()=>{let el,sel,bar,txt,tmr,t0;
+  function make(){if(el)return;el=document.createElement("div");el.id="micpill";el.setAttribute("role","status");
+    el.style.cssText="position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:99998;max-width:94vw;width:440px;background:#fff7fa;color:#5a2440;border:1px solid #f0bfd2;border-radius:16px;box-shadow:0 8px 30px rgba(90,36,64,.18);padding:10px 14px;font:14px/1.4 system-ui,sans-serif;display:none";
+    el.innerHTML='<div style="display:flex;gap:10px;align-items:center"><span aria-hidden="true">🎙</span><div style="flex:1;height:10px;background:#f3d9e4;border-radius:6px;overflow:hidden"><div id="micbar" style="height:100%;width:0;background:#d6336c;transition:width .08s"></div></div><span id="mictime" style="font-variant-numeric:tabular-nums;min-width:38px;text-align:right">0:00</span></div><div id="mictxt" style="margin-top:6px"></div><label style="display:flex;gap:6px;align-items:center;margin-top:6px;font-size:13px">Mic: <select id="micsel" style="flex:1;min-width:0;padding:4px;border-radius:8px;border:1px solid #e2b3c6;background:#fff;color:#5a2440"></select></label>';
+    document.body.appendChild(el);sel=el.querySelector("#micsel");bar=el.querySelector("#micbar");txt=el.querySelector("#mictxt")}
+  return {
+    show(devs,cur,onPick){make();el.style.display="block";el.querySelector("#micsel").parentNode.style.display="flex";
+      sel.innerHTML=devs.map((d,i)=>`<option value="${d.deviceId}">${(d.label||("Microphone "+(i+1))).replace(/[<>&"]/g,"")}</option>`).join("");
+      if(cur)sel.value=cur;sel.onchange=()=>onPick(sel.value);
+      txt.textContent="I'm recording. Speak, then press Stop.";t0=Date.now();clearInterval(tmr);
+      tmr=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);el.querySelector("#mictime").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0")},250)},
+    level(v){if(bar)bar.style.width=Math.min(100,Math.round(v*100))+"%"},
+    say(t){make();el.style.display="block";txt.textContent=t},
+    work(t){make();clearInterval(tmr);el.style.display="block";el.querySelector("#micsel").parentNode.style.display="none";if(bar)bar.style.width="0";txt.textContent=t},
+    loadPct(p){if(el&&el.style.display==="block"&&ASR.state==="loading"&&!sel.offsetParent)txt.textContent="Getting Valentina's ears ready (first time only, about 110 MB): "+p+"%"},
+    hide(){clearInterval(tmr);if(el)el.style.display="none"}}})();
+
+async function micList(){try{return (await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="audioinput")}catch(e){return[]}}
+function micGet(){try{return localStorage.getItem(MIC_KEY)||""}catch(e){return""}}
+function micSet(id){try{localStorage.setItem(MIC_KEY,id)}catch(e){}}
+async function openMic(id){
+  const base={echoCancellation:true,noiseSuppression:true,autoGainControl:true};
+  if(id){try{return await navigator.mediaDevices.getUserMedia({audio:Object.assign({deviceId:{exact:id}},base)})}catch(e){if(e&&e.name==="NotAllowedError")throw e}}
+  return navigator.mediaDevices.getUserMedia({audio:base})}
+window.BloomMic={constraints:()=>{const id=micGet();return id?{audio:{deviceId:{exact:id}}}:{audio:true}}};
+
+async function toMono16k(blob){
+  const buf=await blob.arrayBuffer();const AC=window.AudioContext||window.webkitAudioContext;
+  const dec=(ac,b)=>new Promise((res,rej)=>{const p=ac.decodeAudioData(b,res,rej);if(p&&p.then)p.then(res,rej)});
+  let data=null;
+  try{const ac=new AC({sampleRate:16000});try{const ab=await dec(ac,buf.slice(0));if(ab.sampleRate===16000)data=ab.getChannelData(0).slice(0)}finally{try{ac.close()}catch(e){}}}catch(e){}
+  if(!data){const ac=new AC();let ab;try{ab=await dec(ac,buf.slice(0))}finally{try{ac.close()}catch(e){}}
+    const len=Math.max(1,Math.ceil(ab.duration*16000));const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+    const oc=new OC(1,len,16000);const src=oc.createBufferSource();src.buffer=ab;src.connect(oc.destination);src.start();
+    data=(await oc.startRendering()).getChannelData(0).slice(0)}
+  return trimSilence(data)}
+/* cut the silence before and after the voice: Whisper invents words ("thank you for watching") in long silences */
+function trimSilence(a){const W=320,n=Math.floor(a.length/W);if(n<4)return a;const e=new Float32Array(n);let mx=0;
+  for(let i=0;i<n;i++){let s=0;for(let j=i*W;j<(i+1)*W;j++)s+=a[j]*a[j];e[i]=Math.sqrt(s/W);if(e[i]>mx)mx=e[i]}
+  const th=Math.max(0.006,mx*0.08);let f=0,l=n-1;while(f<n&&e[f]<th)f++;while(l>f&&e[l]<th)l--;if(f>=n)return a;
+  const pad=8;return a.slice(Math.max(0,(f-pad)*W),Math.min(a.length,(l+1+pad)*W))}
+ASR.toMono=(b)=>toMono16k(b);
+/* Whisper sometimes invents a stock phrase ("thank you for watching") on short or clipped audio.
+   Spot it, and try again with a little silence around the voice; the browser's own words are the last resort. */
+const HALL=/^(thank(s| you)( so much)? for watching|thanks for watching|please subscribe|subscribe|you|thank you|bye|okay|\.+)[.!]*$/i;
+const nWords=t=>String(t||"").split(/\s+/).filter(Boolean).length;
+async function bestText(audio,me){
+  const sec=Math.max(0.5,(me.voiced||0)*0.08),bad=t=>!t||HALL.test(t.trim())||(sec>2.5&&nWords(t)<sec*0.5);
+  const pad=n=>{const z=new Float32Array(audio.length+2*n);z.set(audio,n);return z};
+  const tries=[()=>audio.slice(0),()=>pad(8000),()=>pad(16000)];let best="";
+  for(const mk of tries){const t=cleanASR(await ASR.run(mk()));if(!bad(t))return t;if(t&&!HALL.test(t.trim())&&nWords(t)>nWords(best))best=t}
+  const sr=cleanASR(me.srText||"");if(sr&&nWords(sr)>=nWords(best))return sr;
+  return best}
+const cleanASR=t=>String(t||"").replace(/\[[^\]]*\]|\([^)]*\)/g," ").replace(/\s+/g," ").trim();
+
 function makeDictation(){
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;
-  let rec=null,want=false,stopWait=[],H={p:[],f:[],s:[]},denied=false;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder)return null;
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  let cur=null,H={p:[],f:[],s:[]},stopWait=[];
   const fire=(k,a)=>H[k].forEach(f=>{try{f(a)}catch(e){}});
-  function start(){
-    if(denied)return Promise.reject({code:"not_granted"});
-    if(rec)return Promise.reject({code:"busy"});
-    return new Promise((resolve,reject)=>{
-      const r=new SR();rec=r;want=true;let started=false,reason="stopped";
-      // phones repeat words in continuous mode, so there each phrase is its own short session (restarted below)
-      r.lang="en-US";r.continuous=!MOBILE;r.interimResults=true;let lastFinal="";
-      r.onstart=()=>{started=true;fire("s",{state:"listening"});resolve()};
-      r.onresult=e=>{let part="";for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript.trim();
-        if(e.results[i].isFinal){let x=t;if(MOBILE&&lastFinal&&x.toLowerCase().startsWith(lastFinal.toLowerCase()))x=x.slice(lastFinal.length).trim();lastFinal=t;if(x)fire("f",{text:x})}else part+=(part?" ":"")+t}
-        if(part)fire("p",{text:part})};
-      r.onerror=e=>{const c=e.error;
-        if(c==="not-allowed"||c==="service-not-allowed"){denied=c==="not-allowed";reason="not_granted";if(!started)reject({code:"not_granted"})}
-        else if(c==="no-speech"||c==="aborted"){reason=c==="aborted"?"stopped":"no_speech"}
-        else{reason="error";if(!started)reject({code:c==="audio-capture"?"no_mic":"other",message:c})}};
-      r.onend=()=>{
-        // Chrome ends a session after a pause; keep listening until the learner presses Stop
-        if(want&&started&&reason!=="not_granted"&&reason!=="error"){lastFinal="";reason="stopped";try{r.start();return}catch(e){}}
-        rec=null;want=false;fire("s",{state:"idle",reason});const w=stopWait;stopWait=[];w.forEach(f=>f())};
-      try{r.start()}catch(e){rec=null;reject({code:"other",message:String(e)})}
-    })}
-  return {start,
-    stop(){if(!rec)return Promise.resolve();want=false;const p=new Promise(r=>stopWait.push(r));try{rec.stop()}catch(e){}return p},
-    onPartial(f){H.p.push(f)},onFinal(f){H.f.push(f)},onState(f){H.s.push(f)}};
+  const api={records:true,lastBlob:null};
+  function liveWords(me){
+    // live preview only (desktop Chrome/Edge/Safari); the real words come from Whisper at the end
+    if(!SR||MOBILE)return;try{const r=new SR();me.sr=r;r.lang="en-US";r.continuous=true;r.interimResults=true;let fin="";
+      r.onresult=e=>{let part="";for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript.trim();if(e.results[i].isFinal)fin+=(fin?" ":"")+t;else part+=(part?" ":"")+t}
+        const all=(fin+" "+part).trim();me.srText=all;if(all&&cur===me)fire("p",{text:all})};
+      r.onerror=()=>{};r.onend=()=>{if(cur===me&&!me.stopping){try{r.start()}catch(e){}}};r.start()}catch(e){}}
+  async function begin(me,id){
+    const stream=await openMic(id);me.stream=stream;
+    const tr=stream.getAudioTracks()[0];const used=tr&&tr.getSettings?tr.getSettings().deviceId:"";
+    let mr;try{mr=new MediaRecorder(stream)}catch(e){stream.getTracks().forEach(t=>t.stop());throw{code:"other",message:"recorder"}}
+    me.mr=mr;me.chunks=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)me.chunks.push(e.data)};mr.start(250);
+    const AC=window.AudioContext||window.webkitAudioContext;
+    try{const ac=new AC();me.ac=ac;const src=ac.createMediaStreamSource(stream),an=ac.createAnalyser();an.fftSize=1024;src.connect(an);
+      const d=new Float32Array(an.fftSize);let quiet=0;const t0=Date.now();
+      me.meter=setInterval(()=>{an.getFloatTimeDomainData(d);let s=0;for(let i=0;i<d.length;i++)s+=d[i]*d[i];const rms=Math.sqrt(s/d.length);
+        me.peak=Math.max(me.peak||0,rms);pill.level(Math.min(1,rms*6));
+        if(rms>0.012){me.voiced=(me.voiced||0)+1;quiet=0}else quiet++;
+        if(Date.now()-t0>3500&&!(me.voiced>2)&&!me.warned){me.warned=1;pill.say("I can't hear anything from this mic. Pick your headset mic below, or speak closer.")}
+        if(me.voiced>2&&me.warned===1){me.warned=2;pill.say("I can hear you now. Speak, then press Stop.")}},80)}catch(e){}
+    const devs=await micList();
+    pill.show(devs,used||id,async nid=>{micSet(nid);if(cur!==me)return;
+      // switch mic while recording: restart cleanly on the new one
+      clearInterval(me.meter);try{me.mr.onstop=null;me.mr.stop()}catch(e){}me.stream.getTracks().forEach(t=>t.stop());try{me.ac&&me.ac.close()}catch(e){}
+      me.peak=0;me.voiced=0;me.warned=0;try{await begin(me,nid)}catch(e){pill.say("That mic didn't open. Pick another one.")}});
+    if(used&&used!==micGet()&&!id)micSet(used)}
+  api.start=function(){
+    if(cur)return Promise.reject({code:"busy"});
+    const me={};cur=me;
+    return begin(me,micGet()).then(()=>{liveWords(me);fire("s",{state:"listening"});ASR.load().catch(()=>{})},
+      e=>{cur=null;pill.hide();const n=e&&e.name;
+        throw n==="NotAllowedError"||n==="SecurityError"?{code:"not_granted"}:n==="NotFoundError"||n==="OverconstrainedError"?{code:"no_mic"}:n==="NotReadableError"?{code:"no_mic"}:(e&&e.code?e:{code:"other",message:String(e)})})};
+  api.stop=function(){
+    const me=cur;if(!me)return Promise.resolve();if(me.stopping)return new Promise(r=>stopWait.push(r));me.stopping=true;
+    return new Promise(done=>{stopWait.push(done);
+      const finish=(reason,text)=>{if(text){fire("f",{text})}
+        cur=null;pill.hide();fire("s",{state:"idle",reason});const w=stopWait;stopWait=[];w.forEach(f=>f())};
+      try{me.sr&&me.sr.stop()}catch(e){}
+      clearInterval(me.meter);
+      const after=async()=>{me.stream.getTracks().forEach(t=>t.stop());try{me.ac&&me.ac.close()}catch(e){}
+        const blob=new Blob(me.chunks,{type:(me.mr&&me.mr.mimeType)||"audio/webm"});api.lastBlob=me.chunks.length?blob:null;
+        if(!me.chunks.length||!(me.voiced>2)){finish("no_speech","");return}
+        pill.work(ASR.state==="ready"?"Writing down what you said…":"Getting Valentina's ears ready (first time only, about 110 MB)…");
+        const tw=setTimeout(()=>{if(ASR.state==="ready")pill.work("Still writing… long talks take a little while.")},12000);
+        try{const audio=await toMono16k(blob);pill.work("Writing down what you said…");
+          const text=await bestText(audio,me);clearTimeout(tw);finish(text?"stopped":"no_speech",text)}
+        catch(e){clearTimeout(tw);console.warn("Bloom ASR:",e);pill.hide();finish("asr_failed","")}};
+      if(me.mr&&me.mr.state!=="inactive"){me.mr.onstop=after;try{me.mr.stop()}catch(e){after()}}else after()})};
+  api.onPartial=f=>H.p.push(f);api.onFinal=f=>H.f.push(f);api.onState=f=>H.s.push(f);
+  document.addEventListener("visibilitychange",()=>{if(document.hidden&&cur&&!cur.stopping)api.stop()});
+  return api;
 }
 
 /* ---------- AI ----------
-   1. the site's own /api/ask server, if it has one (Vercel + API key)
-   2. otherwise a free model that runs inside this browser (WebLLM, needs WebGPU: Chrome/Edge on a computer)
-   3. otherwise {code:"none"}, and the page uses the free LanguageTool checker instead */
+   1. the site's own /api/ask server, if it has one
+   2. Google's free AI (Gemini) with the learner's own free key, saved only on this device
+   3. on-device AI (WebLLM, needs WebGPU: Chrome/Edge on a computer), if she picks it
+   4. otherwise {code:"none"}, and the page uses the free LanguageTool checker instead */
 async function askServer(prompt,opts){
   for(let attempt=0;attempt<2;attempt++){
     let pass="";try{pass=localStorage.getItem(PASS_KEY)||""}catch(e){}
@@ -83,17 +189,73 @@ async function askServer(prompt,opts){
 }
 const serverReady=fetch("/api/ask",{method:"GET"}).then(r=>r.status===405).catch(()=>false);
 
-const LOCAL={engine:null,loading:null,declined:false,failed:false,KEY:"bloom-local-ai"};
+const LS={get:k=>{try{return localStorage.getItem(k)||""}catch(e){return""}},set:(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}};
+const GKEY="bloom-gemini-key",GMODEL="bloom-gemini-model",AIMODE="bloom-ai-mode";
+const LOCAL={engine:null,loading:null,failed:false};
 function ui(){let el=document.getElementById("lai");if(el)return el;
-  el=document.createElement("div");el.id="lai";
-  el.style.cssText="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99999;max-width:92vw;width:420px;background:#fff7fa;color:#5a2440;border:1px solid #f0bfd2;border-radius:16px;box-shadow:0 8px 30px rgba(90,36,64,.18);padding:14px 16px;font:14px/1.45 system-ui,sans-serif;display:none";
+  el=document.createElement("div");el.id="lai";el.setAttribute("role","dialog");el.setAttribute("aria-label","Valentina's AI");
+  el.style.cssText="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99999;max-width:94vw;width:460px;max-height:86vh;overflow:auto;background:#fff7fa;color:#5a2440;border:1px solid #f0bfd2;border-radius:16px;box-shadow:0 8px 30px rgba(90,36,64,.18);padding:14px 16px;font:14px/1.45 system-ui,sans-serif;display:none";
   document.body.appendChild(el);return el}
-function askConsent(){return new Promise(res=>{const el=ui();el.style.display="block";
-  el.innerHTML=`<b>Turn on Valentina's free AI?</b><p style="margin:6px 0 10px">She runs inside your browser, free, with no account. The first time, about 2 GB downloads once and is saved on this device. Best on a computer with Chrome or Edge.</p>
-  <div style="display:flex;gap:8px;justify-content:flex-end"><button id="laiNo" style="padding:8px 12px;border-radius:999px;border:1px solid #e2b3c6;background:#fff;color:#5a2440;cursor:pointer">Not now</button><button id="laiYes" style="padding:8px 14px;border-radius:999px;border:0;background:#d6336c;color:#fff;font-weight:700;cursor:pointer">Turn it on</button></div>`;
-  el.querySelector("#laiYes").onclick=()=>{res(true)};el.querySelector("#laiNo").onclick=()=>{el.style.display="none";res(false)}})}
 function showProgress(t){const el=ui();el.style.display="block";el.textContent=t}
 function hideProgress(){const el=document.getElementById("lai");if(el)el.style.display="none"}
+const BTN="padding:9px 14px;border-radius:999px;border:0;background:#d6336c;color:#fff;font-weight:700;cursor:pointer;min-height:40px",
+      BTN2="padding:9px 12px;border-radius:999px;border:1px solid #e2b3c6;background:#fff;color:#5a2440;cursor:pointer;min-height:40px";
+let setupOpen=null,declined=0;
+function aiSetup(force){
+  if(setupOpen)return setupOpen;if(declined&&!force&&Date.now()-declined<45000)return Promise.resolve(null);
+  setupOpen=new Promise(res=>{const el=ui();el.style.display="block";
+    const gpu=!!navigator.gpu&&!/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+    el.innerHTML=`<b style="font-size:16px">Turn on Valentina's AI (free)</b>
+    <p style="margin:6px 0">She explains every paragraph, the grammar, and corrects your speaking. It uses Google's free AI with your own free key. Two minutes, once:</p>
+    <ol style="margin:0 0 8px 18px;padding:0"><li>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:#b0245a;font-weight:700">aistudio.google.com/apikey</a> and sign in with your Google account.</li>
+    <li>Press <b>Create API key</b>, then copy the key.</li><li>Paste it here and press Save.</li></ol>
+    <label for="gk" style="font-weight:700">Your key</label>
+    <input id="gk" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…" style="display:block;width:100%;box-sizing:border-box;margin:4px 0 4px;padding:10px;border-radius:10px;border:1px solid #e2b3c6;font:14px monospace">
+    <p id="gmsg" style="margin:0 0 8px;font-size:13px">The key is saved only in this browser, on this device. Don't share it with anyone.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">${gpu?`<button id="laiLocal" style="${BTN2}">Use on-device AI (2 GB)</button>`:""}<button id="laiNo" style="${BTN2}">Not now</button><button id="laiSave" style="${BTN}">Save</button></div>`;
+    const end=v=>{setupOpen=null;declined=(v!=="gemini"&&v!=="local")?Date.now():0;if(v!=="local")el.style.display="none";res(v)};
+    el.querySelector("#laiNo").onclick=()=>end(null);
+    const lb=el.querySelector("#laiLocal");if(lb)lb.onclick=()=>{LS.set(AIMODE,"local");end("local")};
+    el.querySelector("#laiSave").onclick=async()=>{const k=el.querySelector("#gk").value.trim(),msg=el.querySelector("#gmsg");
+      if(!/^[A-Za-z0-9_\-]{20,}$/.test(k)){msg.textContent="That doesn't look like a key. Copy the whole key from Google AI Studio.";return}
+      msg.textContent="Checking your key…";
+      try{const m=await geminiModel(k,true);LS.set(GKEY,k);LS.set(GMODEL,m);LS.set(AIMODE,"gemini");end("gemini")}
+      catch(e){msg.textContent=e&&e.code==="not_granted"?"Google says this key isn't valid. Copy it again from AI Studio.":"I couldn't reach Google. Check your internet and press Save again."}};
+    setTimeout(()=>{const i=el.querySelector("#gk");i&&i.focus()},50)});
+  return setupOpen}
+window.BloomAI={setup:()=>aiSetup(true),forget:()=>{LS.set(GKEY,"");LS.set(GMODEL,"");LS.set(AIMODE,"")}};
+
+const GAPI="https://generativelanguage.googleapis.com/v1beta/";
+async function geminiModel(key,fresh){
+  if(!fresh){const m=LS.get(GMODEL);if(m)return m}
+  let r;try{r=await fetch(GAPI+"models?pageSize=200",{headers:{"x-goog-api-key":key}})}catch(e){throw{code:"other",message:"network"}}
+  if(r.status===400||r.status===401||r.status===403)throw{code:"not_granted"};
+  if(!r.ok)throw{code:"other",message:String(r.status)};
+  const j=await r.json();const ok=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes("generateContent")).map(m=>m.name.replace(/^models\//,""));
+  const ver=n=>{const x=n.match(/gemini-(\d+(?:\.\d+)?)/);return x?parseFloat(x[1]):0};
+  const flash=ok.filter(n=>/^gemini-\d+(\.\d+)?-flash$/.test(n)).sort((a,b)=>ver(b)-ver(a));
+  const any=ok.filter(n=>/^gemini-.*flash/.test(n)&&!/lite|image|tts|audio|live|exp/.test(n)).sort((a,b)=>ver(b)-ver(a));
+  return flash[0]||any[0]||"gemini-2.5-flash"}
+async function askGemini(prompt,key){
+  for(let attempt=0;attempt<2;attempt++){
+    const model=await geminiModel(key,attempt>0);
+    let r;try{r=await fetch(GAPI+"models/"+encodeURIComponent(model)+":generateContent",{method:"POST",
+      headers:{"content-type":"application/json","x-goog-api-key":key},
+      body:JSON.stringify({contents:[{role:"user",parts:[{text:String(prompt)}]}],
+        generationConfig:{temperature:0.4,maxOutputTokens:8192,responseMimeType:"application/json"}})})}
+    catch(e){throw{code:"other",message:"network"}}
+    if(r.status===429)throw{code:"rate_limited"};
+    if(r.status===404&&attempt===0){LS.set(GMODEL,"");continue}
+    if(r.status===400||r.status===401||r.status===403){let j={};try{j=await r.json()}catch(e){}
+      const why=JSON.stringify(j);if(/API_KEY|PERMISSION|key/i.test(why)){LS.set(GKEY,"");LS.set(AIMODE,"");throw{code:"bad_key"}}
+      throw{code:"other",message:why.slice(0,200)}}
+    if(!r.ok)throw{code:"other",message:String(r.status)};
+    const j=await r.json();const parts=(((j.candidates||[])[0]||{}).content||{}).parts||[];
+    const text=parts.filter(p=>!p.thought).map(p=>p.text||"").join("");
+    if(!text)throw{code:"other",message:"empty"};
+    return {text}}
+  throw{code:"other"}}
+
 async function pickModel(){
   const ad=await navigator.gpu.requestAdapter();if(!ad)return null;
   const f16=ad.features&&ad.features.has("shader-f16");
@@ -102,10 +264,6 @@ async function localEngine(){
   if(LOCAL.engine)return LOCAL.engine;
   if(!navigator.gpu||LOCAL.failed)throw{code:"none"};
   if(LOCAL.loading)return LOCAL.loading;
-  let saved="";try{saved=localStorage.getItem(LOCAL.KEY)||""}catch(e){}
-  if(saved!=="on"){if(LOCAL.declined)throw{code:"none"};
-    const ok=await askConsent();if(!ok){LOCAL.declined=true;throw{code:"none"}}
-    try{localStorage.setItem(LOCAL.KEY,"on")}catch(e){}}
   LOCAL.loading=(async()=>{
     try{const model=await pickModel();if(!model)throw{code:"none"};
       const webllm=await import(new URL("web-llm.js",document.baseURI).href);
@@ -114,8 +272,7 @@ async function localEngine(){
       const eng=await webllm.CreateWebWorkerMLCEngine(worker,model,{initProgressCallback:p=>{
         showProgress("Getting Valentina ready (first time only): "+Math.round((p.progress||0)*100)+"%")}});
       hideProgress();LOCAL.engine=eng;return eng}
-    catch(e){hideProgress();LOCAL.loading=null;LOCAL.failed=true;console.warn("Bloom local AI:",e);
-      showProgress("Valentina's free AI couldn't start on this device. The free grammar checker still works.");setTimeout(hideProgress,6000);
+    catch(e){hideProgress();LOCAL.loading=null;LOCAL.failed=true;LS.set(AIMODE,"");console.warn("Bloom local AI:",e);
       throw{code:"none",message:String(e&&e.message||e)}}})();
   return LOCAL.loading}
 async function askLocal(prompt){
@@ -129,8 +286,12 @@ async function askLocal(prompt){
 
 async function sample(prompt,opts){
   if(await serverReady)return askServer(prompt,opts);
-  return askLocal(prompt);
-}
+  for(let round=0;round<2;round++){
+    const mode=LS.get(AIMODE),key=LS.get(GKEY);
+    if(key&&mode!=="local"){try{return await askGemini(prompt,key)}catch(e){if(e&&e.code==="bad_key"&&round===0){const v=await aiSetup(true);if(!v)throw{code:"none"};continue}throw e}}
+    if(mode==="local")return askLocal(prompt);
+    const v=await aiSetup(false);if(!v)throw{code:"none"}}
+  throw{code:"none"}}
 
 /* ---------- free grammar checker (LanguageTool public API, no key) ---------- */
 async function ltCheck(text){
