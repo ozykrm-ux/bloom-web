@@ -221,8 +221,10 @@ function aiSetup(force){
     const end=v=>{setupOpen=null;const b=document.getElementById("laibg");if(b)b.style.display="none";el.style.top="";el.style.bottom="18px";el.style.transform="translateX(-50%)";if(v!=="local")el.style.display="none";res(v)};
     el.querySelector("#laiNo").onclick=()=>end(null);
     const lb=el.querySelector("#laiLocal");if(lb)lb.onclick=()=>{LS.set(AIMODE,"local");end("local")};
-    el.querySelector("#laiSave").onclick=async()=>{const k=el.querySelector("#gk").value.trim(),msg=el.querySelector("#gmsg");
-      if(!/^[A-Za-z0-9_\-]{20,}$/.test(k)){msg.textContent="That doesn't look like a key. Copy the whole key from Google AI Studio.";return}
+    el.querySelector("#laiSave").onclick=async()=>{const msg=el.querySelector("#gmsg");
+      // keys come in more than one format: take the longest piece without spaces and let Google judge it
+      const k=(el.querySelector("#gk").value.replace(/[\u200b-\u200f\u2060\ufeff]/g,"").split(/[\s"'`<>]+/).filter(Boolean).sort((x,y)=>y.length-x.length)[0]||"");
+      if(k.length<20||!/^[\x21-\x7e]+$/.test(k)){msg.textContent="That doesn't look like a key. Copy the whole key from Google AI Studio.";return}
       msg.textContent="Checking your key…";
       try{const m=await geminiModel(k,true);LS.set(GKEY,k);LS.set(GMODEL,m);LS.set(AIMODE,"gemini");end("gemini")}
       catch(e){msg.textContent=e&&e.code==="not_granted"?"Google says this key isn't valid. Copy it again from AI Studio.":"I couldn't reach Google. Check your internet and press Save again."}};
