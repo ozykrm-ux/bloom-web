@@ -314,6 +314,29 @@ async function ltCheck(text){
   return {mistakes,corrected}}
 window.BloomLT={check:ltCheck};
 
+/* ---------- progress: keep it, back it up, bring it back ---------- */
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+const SECRET=/^(bloom-gemini-key|bloom-pass)$/;
+function backupNow(){const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^bloom/.test(k)&&!SECRET.test(k))data[k]=localStorage.getItem(k)}
+  const blob=new Blob([JSON.stringify({bloomBackup:1,at:new Date().toISOString(),data})],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="bloom-progress-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);try{localStorage.setItem("bloom-last-backup",String(Date.now()))}catch(e){}}
+function restoreFrom(file,msg){const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!j||!j.bloomBackup||!j.data)throw 0;
+    Object.keys(j.data).forEach(k=>{if(/^bloom/.test(k)&&!SECRET.test(k))localStorage.setItem(k,j.data[k])});msg.textContent="Your progress is back. Reloading…";setTimeout(()=>location.reload(),900)}
+  catch(e){msg.textContent="That file isn't a Bloom backup."}};r.readAsText(file)}
+function progressUI(){if(document.getElementById("bkBtn"))return;
+  const b=document.createElement("button");b.id="bkBtn";b.type="button";b.textContent="💾 My progress";b.setAttribute("aria-label","Back up or restore my progress");
+  b.style.cssText="position:fixed;left:14px;bottom:14px;z-index:99990;padding:10px 14px;min-height:44px;border-radius:999px;border:1px solid #e2b3c6;background:#fff7fa;color:#5a2440;font:600 14px system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(90,36,64,.15)";
+  const pn=document.createElement("div");pn.id="bkPanel";pn.setAttribute("role","dialog");pn.setAttribute("aria-label","My progress");
+  pn.style.cssText="position:fixed;left:14px;bottom:66px;z-index:99991;width:320px;max-width:90vw;background:#fff7fa;color:#5a2440;border:1px solid #f0bfd2;border-radius:16px;box-shadow:0 8px 30px rgba(90,36,64,.18);padding:14px;font:14px/1.45 system-ui,sans-serif;display:none";
+  pn.innerHTML='<b>My progress</b><p style="margin:6px 0 10px">It saves by itself in this browser. Download a backup now and then, so it is safe if the browser is cleared, or to move to another device.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="bkSave" type="button" style="padding:9px 14px;min-height:40px;border-radius:999px;border:0;background:#d6336c;color:#fff;font-weight:700;cursor:pointer">Download backup</button><label style="padding:9px 12px;min-height:40px;box-sizing:border-box;border-radius:999px;border:1px solid #e2b3c6;background:#fff;cursor:pointer">Restore from file<input id="bkFile" type="file" accept=".json,application/json" style="display:none"></label></div><p id="bkMsg" style="margin:8px 0 0;font-size:13px"></p>';
+  document.body.appendChild(pn);document.body.appendChild(b);
+  const last=()=>{const t=+localStorage.getItem("bloom-last-backup")||0;pn.querySelector("#bkMsg").textContent=t?"Last backup: "+new Date(t).toLocaleDateString():"No backup yet."};
+  b.onclick=()=>{const open=pn.style.display==="block";pn.style.display=open?"none":"block";if(!open)last()};
+  pn.querySelector("#bkSave").onclick=()=>{backupNow();last()};
+  pn.querySelector("#bkFile").onchange=e=>{const f=e.target.files[0];if(f)restoreFrom(f,pn.querySelector("#bkMsg"))}}
+document.readyState==="loading"?document.addEventListener("DOMContentLoaded",progressUI):progressUI();
+
 const caps={tts:makeTTS(),dictation:makeDictation(),sample};
 window.claude={use:name=>new Promise(res=>setTimeout(()=>res(caps[name]||null),0))};
 })();
