@@ -1089,7 +1089,7 @@ VIEW.read=v=>{const P=v.script,p=P[pi],ss=splitS(p),key=v.id+"-"+pi,bd=S.bd[key]
   <div class="row"><span></span><button class="btn ghost" id="pDone">${pi<P.length-1?"Got it, next paragraph →":"Finished the script ✿"}</button></div>`};
 function bdHTML(bd,ss){return(bd.sentences||[]).map((s,i)=>`<div class="bd" id="bd${i}"><div class="row" style="margin:0"><p class="en">${esc(s.en||ss[i]||"")}</p><button class="spk" data-say="${i}" aria-label="Listen">${SPK}</button></div>
   <dl><dt>Meaning</dt><dd>${esc(s.simple)}</dd>${s.grammar?`<dt>Grammar</dt><dd>${esc(s.grammar)}</dd>`:""}${s.why?`<dt>Why this way</dt><dd>${esc(s.why)}</dd>`:""}${s.chunk?`<dt>Steal this</dt><dd><b>${esc(s.chunk)}</b></dd>`:""}</dl>
-  ${(s.words||[]).length?`<div style="margin-top:6px">${s.words.map(w=>`<span class="w"><b>${esc(w.w)}</b> · ${esc(w.means)}${w.ar?` <span class="ar muted">${esc(w.ar)}</span>`:""}<button data-w="${esc(w.w)}" data-m="${esc(w.means)}" data-ex="${esc(s.en||"")}" class="${S.deck[w.w]?"on":""}" aria-label="Save word">★</button></span>`).join("")}</div>`:""}</div>`).join("")}
+  ${(s.words||[]).length?`<div style="margin-top:6px">${s.words.map(w=>`<span class="w"><b>${esc(w.w)}</b> · ${esc(w.means)}<button data-w="${esc(w.w)}" data-m="${esc(w.means)}" data-ex="${esc(s.en||"")}" class="${S.deck[w.w]?"on":""}" aria-label="Save word">★</button></span>`).join("")}</div>`:""}</div>`).join("")}
 async function loadBd(v,force){
   const key=v.id+"-"+pi;if(S.bd[key]&&!force)return S.bd[key];
   if(db&&uid){try{const sn=await db.doc("data/users/"+uid+"/bd-"+key).get();if(sn.exists){S.bd[key]=JSON.parse(JSON.stringify(sn.data()));save();return S.bd[key]}}catch(e){}}
@@ -1097,13 +1097,13 @@ async function loadBd(v,force){
   const prompt=`You are Valentina, a warm English teacher. Your student is an Egyptian woman, beginner to intermediate (A2-B1). She is studying the script of a YouTube video by ${v.by||"Malena Matisse"} about "${v.t}". She wants to understand EVERY sentence so well that she can say it herself.
 Explain each sentence below in VERY simple English (short words, short sentences, A2 level). For each sentence give:
 - simple: what it means, said more simply (1-2 short sentences)
-- words: every word or phrase an A2 learner may not know (also phrasal verbs and fixed expressions), each with a very simple English meaning and a 1-3 word Egyptian Arabic hint
+- words: every word or phrase an A2 learner may not know (also phrasal verbs and fixed expressions), each with a very simple English meaning (English only, no Arabic)
 - grammar: the structure of the sentence explained simply (tense, why this form, linking words), 1-3 short sentences
 - why: why a native speaker says it this way (the feeling, the choice of word, what is natural), 1-2 short sentences
 - chunk: one useful phrase from the sentence she can reuse in her own life
 Sentences:
 ${ss.map((s,i)=>(i+1)+". "+s).join("\n")}
-Reply with JSON only: {"sentences":[{"en":"the sentence exactly","simple":"...","words":[{"w":"...","means":"...","ar":"..."}],"grammar":"...","why":"...","chunk":"..."}]} with exactly ${ss.length} items in the same order.`;
+Reply with JSON only: {"sentences":[{"en":"the sentence exactly","simple":"...","words":[{"w":"...","means":"..."}],"grammar":"...","why":"...","chunk":"..."}]} with exactly ${ss.length} items in the same order.`;
   const r=await ask(prompt,"default");S.bd[key]=r;save();
   if(db&&uid){db.doc("data/users/"+uid+"/bd-"+key).set(JSON.parse(JSON.stringify(r))).catch(()=>{})}
   return r;
