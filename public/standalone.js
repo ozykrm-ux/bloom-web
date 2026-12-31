@@ -230,11 +230,12 @@ function aiSetup(force){
       catch(e){msg.textContent=e&&e.code==="not_granted"?"Google says this key isn't valid. Copy it again from AI Studio.":"I couldn't reach Google. Check your internet and press Save again."}};
     setTimeout(()=>{const i=el.querySelector("#gk");i&&i.focus()},50)});
   return setupOpen}
-window.BloomAI={setup:()=>aiSetup(true),forget:()=>{LS.set(GKEY,"");LS.set(GMODEL,"");LS.set(AIMODE,"")}};
+window.BloomAI={setup:()=>aiSetup(true),forget:()=>{LS.set(GKEY,"");LS.set(GMODEL,"");LS.set(AIMODE,"")},video:(u,p,o)=>geminiVideo(u,p,o),hasKey:()=>!!LS.get(GKEY)};
 
 const GAPI="https://generativelanguage.googleapis.com/v1beta/";
-async function geminiModel(key,fresh){
-  if(!fresh){const m=LS.get(GMODEL);if(m)return m}
+async function geminiModel(key,fresh,lite){
+  const slot=lite?GMODEL+"-lite":GMODEL;
+  if(!fresh){const m=LS.get(slot);if(m)return m}
   let r;try{r=await fetch(GAPI+"models?pageSize=200",{headers:{"x-goog-api-key":key}})}catch(e){throw{code:"other",message:"network"}}
   if(r.status===400||r.status===401||r.status===403)throw{code:"not_granted"};
   if(!r.ok)throw{code:"other",message:String(r.status)};
@@ -242,26 +243,43 @@ async function geminiModel(key,fresh){
   const ver=n=>{const x=n.match(/gemini-(\d+(?:\.\d+)?)/);return x?parseFloat(x[1]):0};
   const flash=ok.filter(n=>/^gemini-\d+(\.\d+)?-flash$/.test(n)).sort((a,b)=>ver(b)-ver(a));
   const any=ok.filter(n=>/^gemini-.*flash/.test(n)&&!/lite|image|tts|audio|live|exp/.test(n)).sort((a,b)=>ver(b)-ver(a));
-  return flash[0]||any[0]||"gemini-2.5-flash"}
-async function askGemini(prompt,key){
-  for(let attempt=0;attempt<2;attempt++){
-    const model=await geminiModel(key,attempt>0);
+  const lites=ok.filter(n=>/^gemini-\d+(\.\d+)?-flash-lite$/.test(n)).sort((a,b)=>ver(b)-ver(a));
+  const main=flash[0]||any[0]||"gemini-2.5-flash",second=lites[0]||flash[1]||any[1]||main;
+  LS.set(GMODEL,main);LS.set(GMODEL+"-lite",second);
+  return lite?second:main}
+const nap=ms=>new Promise(r=>setTimeout(r,ms));
+// One call to Gemini with retries: busy or rate-limited → wait and try again, then fall back to a lighter model.
+async function gemini(key,parts,cfg,onWait){
+  const waits=[1500,4000,9000,15000];let last={code:"other"};
+  for(let attempt=0;attempt<=waits.length;attempt++){
+    let model;try{model=await geminiModel(key,false,attempt>=2)}catch(e){if(e.code==="not_granted"){LS.set(GKEY,"");LS.set(AIMODE,"");throw{code:"bad_key"}}last=e;await nap(waits[Math.min(attempt,3)]);continue}
     let r;try{r=await fetch(GAPI+"models/"+encodeURIComponent(model)+":generateContent",{method:"POST",
       headers:{"content-type":"application/json","x-goog-api-key":key},
-      body:JSON.stringify({contents:[{role:"user",parts:[{text:String(prompt)}]}],
-        generationConfig:{temperature:0.4,maxOutputTokens:8192,responseMimeType:"application/json"}})})}
-    catch(e){throw{code:"other",message:"network"}}
-    if(r.status===429)throw{code:"rate_limited"};
-    if(r.status===404&&attempt===0){LS.set(GMODEL,"");continue}
+      body:JSON.stringify({contents:[{role:"user",parts}],generationConfig:cfg})})}
+    catch(e){last={code:"other",message:"network"};if(attempt<waits.length){onWait&&onWait(attempt);await nap(waits[attempt]);continue}throw last}
+    if(r.status===404&&attempt===0){LS.set(GMODEL,"");LS.set(GMODEL+"-lite","");continue}
     if(r.status===400||r.status===401||r.status===403){let j={};try{j=await r.json()}catch(e){}
-      const why=JSON.stringify(j);if(/API_KEY|PERMISSION|key/i.test(why)){LS.set(GKEY,"");LS.set(AIMODE,"");throw{code:"bad_key"}}
-      throw{code:"other",message:why.slice(0,200)}}
+      const why=JSON.stringify(j);if(/API_KEY|PERMISSION_DENIED|key not valid|API key/i.test(why)){LS.set(GKEY,"");LS.set(AIMODE,"");throw{code:"bad_key"}}
+      throw{code:"other",message:why.slice(0,300)}}
+    if(r.status===429||r.status>=500){let j={};try{j=await r.json()}catch(e){}
+      last={code:r.status===429?"rate_limited":"other",message:String(r.status)};
+      const d=JSON.stringify(j).match(/"retryDelay":"(\d+(?:\.\d+)?)s"/);
+      if(attempt<waits.length){onWait&&onWait(attempt);await nap(Math.min(30000,d?parseFloat(d[1])*1000:waits[attempt]));continue}
+      throw last}
     if(!r.ok)throw{code:"other",message:String(r.status)};
-    const j=await r.json();const parts=(((j.candidates||[])[0]||{}).content||{}).parts||[];
-    const text=parts.filter(p=>!p.thought).map(p=>p.text||"").join("");
-    if(!text)throw{code:"other",message:"empty"};
-    return {text}}
-  throw{code:"other"}}
+    const j=await r.json();const c=(j.candidates||[])[0]||{};const ps=(c.content||{}).parts||[];
+    const text=ps.filter(p=>!p.thought).map(p=>p.text||"").join("");
+    if(!text){last={code:"other",message:"empty"};if(attempt<1)continue;throw last}
+    return {text,finish:c.finishReason||""}}
+  throw last}
+async function askGemini(prompt,key){
+  return gemini(key,[{text:String(prompt)}],{temperature:0.4,maxOutputTokens:8192,responseMimeType:"application/json"},
+    a=>{if(a>=1)showProgress("Google is busy. Valentina is trying again…")}).finally(()=>hideProgress())}
+// Watch a YouTube video (or part of it) and answer in plain text.
+async function geminiVideo(url,prompt,opt){opt=opt||{};const key=LS.get(GKEY);if(!key)throw{code:"none"};
+  const fd={fileData:{fileUri:url,mimeType:"video/*"}};
+  const part=opt.start!=null?Object.assign(fd,{videoMetadata:{startOffset:opt.start+"s",endOffset:opt.end+"s"}}):fd;
+  return gemini(key,[part,{text:String(prompt)}],{temperature:0.2,maxOutputTokens:opt.max||16384,mediaResolution:"MEDIA_RESOLUTION_LOW"},opt.onWait)}
 
 async function pickModel(){
   const ad=await navigator.gpu.requestAdapter();if(!ad)return null;
