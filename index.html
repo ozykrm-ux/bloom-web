@@ -291,7 +291,7 @@ const STEPS=[["lesson","Lesson"],["read","Read"],["shadow","Shadow"],["quiz","Ch
 
 /* ---------- state ---------- */
 let S={petals:0,done:{},notes:[],arch:null,ans:{},deck:{},bd:{}};
-const KEY="bloom-v1";
+const KEY="bloom-v1";const LVL=()=>(S.level&&S.level.lvl)||"A2-B1";
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)S=Object.assign(S,s)}catch(e){}
 S.deck=S.deck||{};S.bd=S.bd||{};
 let docRef=null,saveT=null;
@@ -916,7 +916,7 @@ function runway(){
   panel("The Flower Garden · Walk Like a Lady",
    say("Every video is a full lesson, darling. You never need to go back to YouTube: I studied every word for you. Each lesson has 7 small stations. Bored? Press <b>Surprise me</b>.")+
    `<div class="row" style="margin:0 0 12px"><span class="muted">${V.filter(v=>prog(v)>=1).length} of ${V.length} lessons done</span><button class="btn" id="surprise">Surprise me</button></div>
-   ${V.map((v,i)=>`<button class="vid${prog(v)>=1?" done":""}" data-i="${i}"><span class="n">${v.n}</span><span style="flex:1"><b>${esc(v.t)}</b><div class="bar"><i style="width:${Math.round(prog(v)*100)}%"></i></div></span></button>`).join("")}
+   ${V.map((v,i)=>`<button class="vid${prog(v)>=1?" done":""}" data-i="${i}"><span class="n">${v.n}</span><span style="flex:1"><b>${esc(v.t)}</b>${window.BloomLvlPill?BloomLvlPill(v.id):""}<div class="bar"><i style="width:${Math.round(prog(v)*100)}%"></i></div></span></button>`).join("")}
    ${C.next.map(x=>`<button class="vid lock" aria-disabled="true"><span class="n">${x[0]}</span><span style="flex:1"><b>${esc(x[1])}</b><span class="muted">Waiting for the script</span></span></button>`).join("")}`,null);
   document.querySelectorAll(".vid[data-i]").forEach(b=>b.onclick=()=>lesson(V[+b.dataset.i]));
   document.querySelectorAll(".vid.lock").forEach(b=>b.onclick=()=>toast("Send me this video's script and it opens."));
@@ -946,7 +946,7 @@ function ready(v){return !!(v.ref||v.notes)}
 function landRow(v){const st=GEN[v.id];
   const sub=v.ref?"Also in The Flower Garden":v.hand?"✓ Checked by hand":ready(v)?"":st&&st.err?"Didn't finish. Tap to try again.":st?`Preparing… ${Math.round(st.p*100)}%`:queue.includes(v)?"Waiting in line":"Tap to prepare";
   const p=ready(v)?prog(v.ref?V.find(x=>x.id===v.ref):v):0;
-  return`<span class="n">${v.n}</span><span style="flex:1"><b>${esc(v.t)}</b>${sub?`<span class="muted" style="display:block">${esc(sub)}</span>`:""}<div class="bar"><i style="width:${Math.round(p*100)}%"></i></div></span>`}
+  return`<span class="n">${v.n}</span><span style="flex:1"><b>${esc(v.t)}</b>${window.BloomLvlPill?BloomLvlPill(v.id):""}${sub?`<span class="muted" style="display:block">${esc(sub)}</span>`:""}<div class="bar"><i style="width:${Math.round(p*100)}%"></i></div></span>`}
 function refreshRow(v){const b=document.querySelector(`.vid[data-id="${v.id}"]`);if(b){b.innerHTML=landRow(v);b.classList.toggle("lock",!ready(v))}}
 async function land(k){const L=LAND[k];landOpen=k;
   panel(L.title,say("One moment, darling…"),null);
@@ -1001,8 +1001,8 @@ ${v.raw[k]}`,"default");
     await Promise.all([worker(),worker(),worker()]);
     const script=st.parts.flat();
     const text=script.join("\n\n").split(/\s+/).slice(0,12000).join(" ");
-    const p=await askRetry(`You are Valentina, a warm English teacher. Your student is an Egyptian woman at B1 level who learns English through videos about femininity, elegance and etiquette. Build a full lesson from this video script.
-Write everything in simple, clear English (B1). Use only what the script says. Do not invent facts.
+    const p=await askRetry(`You are Valentina, a warm English teacher. Your student is an Egyptian woman at ${LVL()} level who learns English through videos about femininity, elegance and etiquette. Build a full lesson from this video script.
+Write everything in simple, clear English (${LVL()}). Use only what the script says. Do not invent facts.
 Video: "${v.t}". Speaker: ${L.speaker}.
 Return JSON only, in exactly this shape:
 {"notes":[["Short heading",["point","point"]]],
@@ -1094,7 +1094,7 @@ async function loadBd(v,force){
   const key=v.id+"-"+pi;if(S.bd[key]&&!force)return S.bd[key];
   if(db&&uid){try{const sn=await db.doc("data/users/"+uid+"/bd-"+key).get();if(sn.exists){S.bd[key]=JSON.parse(JSON.stringify(sn.data()));save();return S.bd[key]}}catch(e){}}
   const ss=splitS(v.script[pi]);
-  const prompt=`You are Valentina, a warm English teacher. Your student is an Egyptian woman, beginner to intermediate (A2-B1). She is studying the script of a YouTube video by ${v.by||"Malena Matisse"} about "${v.t}". She wants to understand EVERY sentence so well that she can say it herself.
+  const prompt=`You are Valentina, a warm English teacher. Your student is an Egyptian woman, level ${LVL()}. She is studying the script of a YouTube video by ${v.by||"Malena Matisse"} about "${v.t}". She wants to understand EVERY sentence so well that she can say it herself.
 Explain each sentence below in VERY simple English (short words, short sentences, A2 level). For each sentence give:
 - simple: what it means, said more simply (1-2 short sentences)
 - words: every word or phrase an A2 learner may not know (also phrasal verbs and fixed expressions), each with a very simple English meaning (English only, no Arabic)
@@ -1309,12 +1309,12 @@ AFTER.speak=v=>{const ta=$("spt");let base=ta.value;
   $("spCheck").onclick=async()=>{const s=ta.value.trim(),fb=$("spfb");
     if(s.split(/\s+/).length<8){fb.innerHTML=`<div class="fb">Say or write at least 8 words: two or three sentences.</div>`;return}
     S.ans[v.id+"sp"]=s;save();$("spCheck").disabled=true;fb.innerHTML=`<div class="fb">Valentina is reading…</div>`;
-    const prompt=`You are Valentina, a warm but honest English teacher. Your student is an Egyptian woman (A2-B1) who finds speaking hard and wants to think in English. Explain everything in VERY simple English.
+    const prompt=`You are Valentina, a warm but honest English teacher. Your student is an Egyptian woman (${LVL()}) who finds speaking hard and wants to think in English. Explain everything in VERY simple English.
 Question: "${v.speak.q}" (lesson: ${v.t}). Target words: ${v.speak.use.join(", ")}.
 Her answer (maybe from speech-to-text: ignore missing punctuation and capitals, but fix wrong words and grammar):
 """${s}"""
 Find every grammar, vocabulary, word-choice and word-order mistake, and anything that sounds translated from Arabic. Be honest: never praise a wrong sentence.
-JSON only: {"score":0-10,"good":"one honest simple sentence about what she did well","mistakes":[{"wrong":"exact part","right":"correct version","why":"short simple reason, name the rule"}],"corrected":"her whole answer corrected, same ideas","better":"a more natural version at B1 level, max 60 words","chunks":["2-4 useful phrases from the better version"],"think":"one simple tip for thinking in English, based on her mistakes"}`;
+JSON only: {"score":0-10,"good":"one honest simple sentence about what she did well","mistakes":[{"wrong":"exact part","right":"correct version","why":"short simple reason, name the rule"}],"corrected":"her whole answer corrected, same ideas","better":"a more natural version at ${LVL()} level, max 60 words","chunks":["2-4 useful phrases from the better version"],"think":"one simple tip for thinking in English, based on her mistakes"}`;
     try{const r=await ask(prompt,"default",()=>ltReview(s));addNotes(r.mistakes,(v.lab||"Lesson "+v.n)+" · Speak");window.BloomLog&&BloomLog("speak",(Number(r.score)||0)*10);
       fb.innerHTML=`<div class="fb ${(r.mistakes||[]).length?"":"good"}"><b>${Number(r.score)||0}/10</b><p style="margin:4px 0">${esc(r.good)}</p>
        ${(r.mistakes||[]).map(m=>`<div class="mist"><s>${esc(m.wrong)}</s> → <ins>${esc(m.right)}</ins><div class="muted">${esc(m.why)}</div></div>`).join("")}
@@ -1338,7 +1338,7 @@ function runChat({scene,who,open,src,key,onDone}){
   ta.oninput=()=>{base=ta.value};
   const transcript=()=>log.map(m=>(m.r==="ai"?who:"Learner")+": "+m.t).join("\n");
   $("cSend").onclick=async()=>{const t=ta.value.trim();if(!t||busy)return;busy=true;log.push({r:"me",t});ev("chat");ta.value="";base="";draw();$("cSend").disabled=true;
-    const prompt=`Role-play for an Egyptian woman learning English (A2-B1). You play ${who}: glamorous, warm, charismatic, a little playful, says "darling" sometimes. Scene: ${scene}
+    const prompt=`Role-play for an Egyptian woman learning English (${LVL()}). You play ${who}: glamorous, warm, charismatic, a little playful, says "darling" sometimes. Scene: ${scene}
 Rules: stay in character; simple natural English, max 40 words; keep the scene moving; end with ONE question so she keeps talking; if she writes Arabic, ask her kindly to try in English.
 Check only her LAST message. If it has a real mistake (grammar, wrong word, Arabic-style phrase), give the most important one in very simple English; else null.
 Conversation:
@@ -1351,7 +1351,7 @@ JSON only: {"reply":"your line","fix":null or {"wrong":"exact part","right":"cor
   ta.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("cSend").click()}};
   $("cEnd").onclick=async()=>{if(log.filter(m=>m.r==="me").length<2){toast("Reply at least twice first.");return}
     $("cEnd").disabled=true;$("cfb").innerHTML=`<div class="fb">Valentina is reviewing…</div>`;
-    const prompt=`You are an honest, warm English teacher. Review the learner's lines in this role-play (Egyptian woman, A2-B1). Use very simple English. Scene: ${scene}
+    const prompt=`You are an honest, warm English teacher. Review the learner's lines in this role-play (Egyptian woman, ${LVL()}). Use very simple English. Scene: ${scene}
 ${transcript()}
 JSON only: {"score":0-10,"good":"honest simple sentence about what went well","mistakes":[{"wrong":"...","right":"...","why":"short simple reason"}],"phrases":["3 natural phrases she could use in this scene"],"next":"one concrete thing to practise next time"}
 Max 5 mistakes, the most important, no repeats.`;
@@ -1410,6 +1410,7 @@ function mirror(tab){
 window.__B={get S(){return S},save:(...a)=>save(...a),hookSave:f=>{const o=save;save=function(){o.apply(this,arguments);f()}},panel,say,esc,toast,speak,SPK,petal,micBtn,bindMic,norm,diffWords,ask,aiErr,V,STEPS,today,$};
 }
 </script>
+<script src="levels.js"></script>
 <script src="learn.js"></script>
 </body>
 </html>

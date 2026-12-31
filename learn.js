@@ -143,7 +143,7 @@ function profile(){const done=Object.keys(S.done),lessons=done.filter(id=>STEPS.
   const weak=Object.keys(S.weak).filter(w=>S.weak[w]>=2).sort((a,b)=>S.weak[b]-S.weak[a]).slice(0,14);
   const due=dueCount(),max=order.length?cats[order[0][0]].length:1;
   panel("My learning profile",
-   cloudBar()+
+   cloudBar()+(S.level?`<div class="lp-cloud" style="background:#fff0f5"><span class="lvp lv-${S.level.lvl}" style="font-size:16px;padding:4px 12px">${S.level.lvl}</span><span style="flex:1">My level · tested ${ago(S.level.at)}</span><button class="btn ghost" id="lpPath">My path</button></div>`:`<div class="lp-cloud" style="background:#fff0f5"><span style="font-size:22px">🧭</span><span style="flex:1"><b>Find your level</b> (5 minutes), and your path starts with the lessons that fit you.</span><button class="btn" id="lpPath">Take the test</button></div>`)+
    `<div class="lp-grid"><div><b>${lessons}</b>lessons complete</div><div><b>${steps}</b>stations done</div><div><b>${days}</b>days studied</div><div><b>${S.streak||1}🔥</b>day streak</div></div>`+
    `<div class="card"><div class="row" style="margin:0"><h4 style="margin:0">Today's review</h4><button class="btn" id="lpRv">${due?`Review ${Math.min(20,due)} now`:"All caught up"}</button></div>
      <p class="muted" style="margin:6px 0 0">${due} cards are due: words you saved and mistakes you made. Each comes back just before you would forget it.</p></div>`+
@@ -161,7 +161,7 @@ function profile(){const done=Object.keys(S.done),lessons=done.filter(id=>STEPS.
    `<div class="card"><h4>Words that don't come out clearly</h4>${weak.length?`<p class="muted" style="margin:0 0 6px">The mic missed these words again and again when you shadowed. Listen, then say each one three times.</p>
        <p>${weak.map(w=>`<button class="pill" data-say="${esc(w)}" style="cursor:pointer">🔊 ${esc(w)} <small>×${S.weak[w]}</small></button>`).join(" ")}</p>`
      :`<p class="muted">Shadow a few lines, and the words that are hard to hear in your voice will show here.</p>`}</div>`,null);
-  $("lpRv").onclick=review;
+  $("lpRv").onclick=review;if($("lpPath"))$("lpPath").onclick=()=>S.level?path():placement();
   if($("lpAdd"))$("lpAdd").onclick=()=>{notIn.forEach(w=>S.deck[w]={m:lw[w],ex:"",n:0,due:0});save();toast(notIn.length+" words added to your review.");refreshHud();profile()};
   document.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>speak(b.dataset.say,.8));
   if($("lpPlan"))$("lpPlan").onclick=async()=>{const out=$("lpPlanOut");out.innerHTML=`<div class="fb">Valentina is reading your mistakes…</div>`;
@@ -272,10 +272,93 @@ document.addEventListener("visibilitychange",()=>{if(!LS.get(TK))return;
   else if(document.visibilityState==="visible"&&now()-Cloud.at>120000)pull(false)});
 window.addEventListener("online",()=>{if(LS.get(TK))push()});
 
+
+/* ---------- levels: placement test and paths ---------- */
+const LEVELS=["A1","A2","B1","B2","C1"],LVINFO={A1:"Beginner",A2:"Elementary",B1:"Intermediate",B2:"Upper intermediate",C1:"Advanced"};
+const lvlOf=id=>((window.BLOOM_LEVELS||{})[id]||["B1",9])[0],diffOf=id=>((window.BLOOM_LEVELS||{})[id]||["B1",9])[1];
+window.BloomLvlPill=id=>`<span class="lvp lv-${lvlOf(id)}">${lvlOf(id)}</span>`;
+const css2=document.createElement("style");css2.textContent=`
+.lvp{display:inline-block;font:800 11px Nunito;padding:1px 7px;border-radius:99px;margin-inline-start:6px;vertical-align:middle;color:#fff;background:#b9a3d6}
+.lv-A1,.lv-A2{background:#5fb48a}.lv-B1{background:#e0a03a}.lv-B2{background:#d8487a}.lv-C1{background:#7b4bb7}
+.pt-opts{display:grid;gap:8px;margin:10px 0}.pt-opts button{text-align:start;padding:12px 14px;border-radius:14px;border:2px solid #eadcf0;background:#fff;font:600 15px Nunito;color:#3a2050;cursor:pointer}
+.pt-opts button:hover{border-color:#d8487a}.pt-dots{display:flex;gap:6px;margin:6px 0 12px}.pt-dots i{width:10px;height:10px;border-radius:50%;background:#eadcf0}.pt-dots i.on{background:#d8487a}
+.lv-big{font:800 54px/1 'Cormorant Garamond',Georgia,serif;color:#c2185b}
+`;document.head.appendChild(css2);
+const BANK={
+ A1:[["She ___ a teacher.",["is","are","am","be"],0],["I ___ coffee every morning.",["drinks","drink","drinking","am drink"],1],["There ___ two chairs in the room.",["is","be","are","has"],2],["___ you like tea?",["Does","Are","Is","Do"],3],["The opposite of \"big\" is…",["small","tall","long","old"],0]],
+ A2:[["Yesterday I ___ to the market.",["go","gone","went","going"],2],["She is ___ than her sister.",["taller","more tall","tallest","most tall"],0],["I have lived here ___ 2019.",["for","from","at","since"],3],["We ___ dinner when the phone rang.",["had","were having","have","are having"],1],["\"Polite\" means…",["very angry","kind and respectful when you speak and act","very tired","not interested"],1]],
+ B1:[["If it rains tomorrow, we ___ at home.",["will stay","stay","would stay","stayed"],0],["I'm not used to ___ in heels.",["walk","walked","walking","be walk"],2],["This dress ___ in Italy.",["made","has make","is making","was made"],3],["She asked me where ___.",["did I live","I lived","do I live","I do live"],1],["\"Graceful\" is closest to…",["moving in a smooth, beautiful way","very fast","loud","careless"],0]],
+ B2:[["If I ___ about the party, I would have come.",["knew","have known","had known","would know"],2],["She denied ___ the message.",["sending","to send","send","sent"],0],["Hardly ___ the room when everyone stood up.",["she entered","had she entered","she had entered","did she entered"],1],["You ___ have told me earlier. Now it's too late.",["must","can","will","should"],3],["\"Poise\" means…",["a kind of perfume","feeling nervous","calm, confident control of how you hold yourself","walking fast"],2]],
+ C1:[["Not only ___ elegant, she was also kind.",["she was","was she","she is","is she"],1],["It's high time we ___ a decision.",["make","will make","made","have made"],2],["The more you practise, ___ it becomes.",["easier","the more easy","more easier","the easier"],3],["She carried herself with such ___ that the room fell silent.",["aplomb","aptitude","apathy","abundance"],0],["Choose the most natural: \"Her charm is ___.\"",["undenied","undeniable","non-deniable","undeniably"],1]]};
+const LISTEN={A1:"I like my new shoes.",A2:"She walked slowly into the room.",B1:"I have never been to a formal dinner before.",B2:"If you keep your shoulders back, you will look more confident.",C1:"Her effortless poise left a lasting impression on everyone."};
+function placement(){const res={};let li=1,qi=0,ok=0;const back=()=>path();
+  panel("Find my level",say("Let's find your level, darling. About 5 minutes: grammar and words, then listening, then speaking. Don't guess wildly: if you don't know, choose \"I don't know\".")+
+    `<div class="card"><p style="margin:0">You'll answer 5 questions at a time. Do well and the next 5 are harder. Then you'll hear two sentences and say one out loud.</p></div><div class="row"><span></span><button class="btn" id="ptGo">Start</button></div>`,back);
+  $("ptGo").onclick=()=>ask1();
+  const ask1=()=>{const L=LEVELS[li],q=BANK[L][qi];
+    panel("Find my level",`<div class="pt-dots">${BANK[L].map((_,k)=>`<i class="${k<qi?"on":""}"></i>`).join("")}</div><p class="muted" style="margin:0">Part 1 · grammar and words</p><p class="q" style="font-size:19px">${esc(q[0])}</p>
+      <div class="pt-opts">${q[1].map((o,j)=>`<button data-j="${j}">${esc(o)}</button>`).join("")}<button data-j="-1" style="color:#8a6f9e">I don't know</button></div>`,back);
+    document.querySelectorAll(".pt-opts button").forEach(b=>b.onclick=()=>{if(+b.dataset.j===q[2])ok++;qi++;
+      if(qi<5)return ask1();
+      res[L]=ok;const pass=ok>=4;qi=0;ok=0;
+      if(pass&&li<4&&res[LEVELS[li+1]]==null){li++;return ask1()}
+      if(!pass&&li===1&&res.A1==null){li=0;return ask1()}
+      let lvl="A1";LEVELS.forEach(x=>{if(res[x]>=4&&LEVELS.indexOf(x)>=LEVELS.indexOf(lvl))lvl=x});
+      if(res.A1!=null&&res.A1<4&&!(res.A2>=4))lvl="A1";
+      listen(lvl,res)})}}
+function listen(lvl,res){const i=LEVELS.indexOf(lvl),items=[LISTEN[lvl],LISTEN[LEVELS[Math.min(4,i+1)]]].filter((x,k,a)=>a.indexOf(x)===k);let k=0;const sc=[];
+  const one=()=>{if(k>=items.length)return speakTest(lvl,res,avg(sc));const s=items[k];let plays=0;
+    panel("Find my level",`<p class="muted" style="margin:0">Part 2 · listening (${k+1}/${items.length})</p>`+say("Press play, listen, then write exactly what you heard. You can listen 3 times.")+
+      `<div class="row"><button class="btn" id="ptPlay">▶ Play</button><span class="muted" id="ptLeft">3 plays left</span></div><textarea id="ptT" placeholder="Write what you heard…" style="min-height:70px"></textarea>
+      <div class="row"><button class="btn ghost" id="ptSkip">Skip</button><button class="btn" id="ptNext">Next</button></div>`,()=>path());
+    $("ptPlay").onclick=()=>{if(plays>=3)return;plays++;speak(s,.95);$("ptLeft").textContent=(3-plays)+" plays left";if(plays>=3)$("ptPlay").disabled=true};
+    $("ptSkip").onclick=()=>{sc.push(0);k++;one()};
+    $("ptNext").onclick=()=>{const t=$("ptT").value.trim();if(!t){toast("Write what you heard first, or press Skip.");return}sc.push(diffWords(s,t).pct);k++;one()}};
+  one()}
+function speakTest(lvl,res,lis){const s=LISTEN[lvl];
+  panel("Find my level",`<p class="muted" style="margin:0">Part 3 · speaking</p>`+say("Press Speak and read this sentence out loud, clearly, at a normal speed. Then press Finish.")+
+    `<div class="card"><p class="q" style="margin:0;font-size:19px">${esc(s)}</p></div><textarea id="ptS" placeholder="The mic writes what it hears…" style="min-height:60px"></textarea>
+    <div class="row">${micBtn("ptMic")}<span style="display:flex;gap:8px"><button class="btn ghost" id="ptNoMic">Skip</button><button class="btn" id="ptFin">Finish</button></span></div>`,()=>path());
+  const ta=$("ptS");let base="";try{bindMic($("ptMic"),{onStart:()=>{base=ta.value.trim()},onPartial:t=>{ta.value=(base+" "+t).trim()},onFinal:t=>{base=(base+" "+t).trim();ta.value=base}})}catch(e){}
+  const fin=sp=>{S.level={lvl,res,listen:lis,speak:sp,at:now()};window.BloomLog("placement",LEVELS.indexOf(lvl)*25);save();result()};
+  $("ptNoMic").onclick=()=>fin(null);$("ptFin").onclick=()=>{const t=ta.value.trim();if(!t){toast("Press Speak and read the sentence first, or press Skip.");return}fin(diffWords(s,t).pct)}}
+function result(){const L=S.level,i=LEVELS.indexOf(L.lvl),count=Object.keys(window.BLOOM_LEVELS||{}).filter(id=>lvlOf(id)===L.lvl).length;
+  const skillNote=(v,name)=>v==null?"":v>=80?`Your ${name} is strong for this level.`:v>=50?`Your ${name} needs a little more practice.`:`Your ${name} is behind your grammar. Shadow more.`;
+  panel("Your level",`<div style="text-align:center;margin:6px 0 14px"><div class="lv-big">${L.lvl}</div><b>${LVINFO[L.lvl]}</b></div>`+
+    say(`Here is your starting point. From now on Valentina explains things at ${L.lvl} level, and your path shows the lessons that fit you first.`)+
+    `<div class="card">${skillRow("Listening",L.listen)}${L.speak!=null?skillRow("Speaking",L.speak):""}
+      <p class="muted" style="margin:6px 0 0">${esc(skillNote(L.listen,"listening"))} ${esc(skillNote(L.speak,"speaking"))}</p></div>`+
+    `<div class="card"><p style="margin:0">Grammar and words: ${LEVELS.filter(x=>L.res[x]!=null).map(x=>`${x} ${L.res[x]}/5`).join(" · ")}</p>
+     <p class="muted" style="margin:6px 0 0">${count} of your lessons are at ${L.lvl}.${L.lvl==="A1"?" None of your videos are truly A1 (native speakers use many words), so start with the A2 lessons and take them slowly.":""} Take the test again in a month to see how far you've come.</p></div>
+    <div class="row"><span></span><button class="btn" id="ptPath">See my path</button></div>`,()=>path());
+  $("ptPath").onclick=()=>path()}
+async function allLessons(){const out=[];V.forEach(v=>out.push({v,land:"The Flower Garden",k:null}));
+  const lands=(window.__bloom||{}).LAND||{};for(const k of Object.keys(lands)){try{const list=await window.__bloom.loadLand(k);list.forEach(v=>{if(!v.ref)out.push({v,land:lands[k].title.split(" · ")[0],k})})}catch(e){}}
+  return out}
+const pr=v=>STEPS.filter(([s])=>(S.done[v.id]||{})[s]).length/STEPS.length;
+async function path(tab){const me=S.level&&S.level.lvl;if(typeof tab!=="string")tab=null;tab=tab||(me==="A1"?"A2":me)||"B1";
+  panel("My path",say("One moment…"),null);const all=await allLessons();
+  const by={};LEVELS.forEach(x=>by[x]=[]);all.forEach(o=>by[lvlOf(o.v.id)].push(o));LEVELS.forEach(x=>by[x].sort((a,b)=>diffOf(a.v.id)-diffOf(b.v.id)));
+  const start=me==="A1"?"A2":me||"B1",seq=LEVELS.slice(LEVELS.indexOf(start)).flatMap(x=>by[x]);
+  const next=seq.find(o=>pr(o.v)>0&&pr(o.v)<1)||seq.find(o=>pr(o.v)<1);
+  const row=o=>`<button class="vid${pr(o.v)>=1?" done":""}" data-id="${o.v.id}"><span class="n">${o.v.n||"•"}</span><span style="flex:1"><b>${esc(o.v.t)}</b>${window.BloomLvlPill(o.v.id)}<div class="muted" style="font-size:12px">${esc(o.land)}</div><div class="bar"><i style="width:${Math.round(pr(o.v)*100)}%"></i></div></span></button>`;
+  const doneAt=x=>by[x].filter(o=>pr(o.v)>=1).length;
+  panel("My path",
+    (me?`<div class="lp-cloud" style="background:#fff0f5"><span class="lvp lv-${me}" style="font-size:16px;padding:4px 12px">${me}</span><span style="flex:1">Your level: <b>${LVINFO[me]}</b> · tested ${ago(S.level.at)}</span><button class="btn ghost" id="ptAgain">Take the test again</button></div>`
+       :`<div class="card lilac"><h4 style="margin:0 0 4px">Find your level first</h4><p class="muted" style="margin:0 0 8px">5 minutes. Then your path starts with the lessons that fit you.</p><button class="btn" id="ptStart">Take the level test</button></div>`)+
+    (next?`<div class="card"><p class="muted" style="margin:0">Next for you</p>${row(next)}</div>`:"")+
+    `<div class="seg" style="flex-wrap:wrap">${LEVELS.map(x=>`<button data-t="${x}" aria-pressed="${x===tab}">${x} · ${doneAt(x)}/${by[x].length}</button>`).join("")}</div>`+
+    (tab==="A1"?`<div class="box lilac">None of your videos are A1: native speakers talk fast and use many words. Start with A2, and Valentina explains each lesson in very simple English.</div>`:"")+
+    `<div>${by[tab].map(row).join("")}</div><p class="muted" style="font-size:12px">Levels are estimated from how many less-common words each video uses. Easiest first.</p>`,null);
+  document.querySelectorAll(".seg [data-t]").forEach(b=>b.onclick=()=>path(b.dataset.t));
+  document.querySelectorAll(".vid[data-id]").forEach(b=>b.onclick=()=>{const o=all.find(x=>x.v.id===b.dataset.id);if(o)window.__bloom.lesson(o.v)});
+  if($("ptAgain"))$("ptAgain").onclick=placement;if($("ptStart"))$("ptStart").onclick=placement}
+window.BloomPath={open:path,test:placement};
+
 /* ---------- HUD buttons ---------- */
 function addHud(){const hud=$("hud"),j=$("journalBtn");if(!hud||!j||$("lpBtn"))return;
   const b=document.createElement("button");b.className="orb icon";b.id="lpBtn";b.setAttribute("aria-label","My learning profile and today's review");b.title="My learning profile · today's review";
-  b.innerHTML=`🌱<span class="lpn hide" id="lpDue"></span>`;b.onclick=profile;hud.insertBefore(b,j)}
+  b.innerHTML=`🌱<span class="lpn hide" id="lpDue"></span>`;b.onclick=profile;hud.insertBefore(b,j);const c=document.createElement("button");c.className="orb icon";c.id="ptBtn";c.setAttribute("aria-label","My path and level");c.title="My path · level";c.innerHTML=`🧭`;c.onclick=()=>path();hud.insertBefore(c,b)}
 let hudT=null;function refreshHudSoon(){clearTimeout(hudT);hudT=setTimeout(refreshHud,300)}
 function refreshHud(){const d=$("lpDue");if(!d)return;const n=dueCount();d.textContent=n>99?"99+":n;d.classList.toggle("hide",!n);
   const b=$("lpBtn");if(b)b.style.outline=LS.get(TK)?"":"2px dashed rgba(216,72,122,.55)"}
