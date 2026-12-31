@@ -1204,7 +1204,7 @@ function drawLine(v){const st=shStore(v),ss=splitS(v.script[pi]);si=Math.max(0,M
   const ta=$("att");ta.oninput=()=>{a.text=ta.value;st.att[key]=a;save()};
   $("clr").onclick=()=>{ta.value="";a.text="";st.att[key]=a;save();ta.focus()};
   const check=()=>{const txt=ta.value.trim();if(!txt){toast("Say it or type it first, darling.");return}
-    const r=diffWords(line,txt);a.text=txt;a.tries.push(r.pct);a.tries=a.tries.slice(-30);const first=!(a.best>=60);a.best=Math.max(a.best||0,r.pct);st.att[key]=a;save();
+    const r=diffWords(line,txt);a.text=txt;a.tries.push(r.pct);a.tries=a.tries.slice(-30);const first=!(a.best>=60);a.best=Math.max(a.best||0,r.pct);st.att[key]=a;save();window.BloomLog&&BloomLog("shadow",r.pct,r.missing);
     ev("shadow");if(r.pct>=85)ev("shadowGood");if(r.pct===100)ev("perfect");if(r.pct>=60&&first)count(v);
     $("line").innerHTML=colour(line,r.ra);
     $("cmp").innerHTML=`<div class="row" style="margin:0 0 10px"><span class="score">${r.pct}%</span><span class="muted" style="flex:1">${r.pct>=95?"Perfect. You are her echo!":r.pct>=85?"Beautiful. Almost word for word.":r.pct>=60?"Close! Look at the pink words, listen slowly, try again.":"Let's go slower: play it in 🐢 slow mode, say it piece by piece."}</span></div>
@@ -1250,7 +1250,7 @@ function drawTalk(v){const st=shStore(v);st.talk=st.talk||{text:"",tries:[]};let
   const h=()=>{if(!$("tst")){document.removeEventListener("aud",h);return}sync()};document.addEventListener("aud",h);
   const ta=$("tatt");ta.oninput=()=>{st.talk.text=ta.value;save()};$("tclr").onclick=()=>{ta.value="";st.talk.text="";save()};
   $("tchk").onclick=()=>{const txt=ta.value.trim();if(!txt){toast("Say it or type it first.");return}const all=v.script.join(" "),r=diffWords(all,txt);
-    st.talk.tries.push(r.pct);st.talk.tries=st.talk.tries.slice(-20);save();ev("shadow",3);
+    st.talk.tries.push(r.pct);window.BloomLog&&BloomLog("talk",r.pct,r.missing);st.talk.tries=st.talk.tries.slice(-20);save();ev("shadow",3);
     let k=0;v.script.forEach((p,i)=>{const n=norm(p).length,el=$("fp"+i);if(el)el.innerHTML=colour(p,r.ra.slice(k,k+n));k+=n});
     $("tres").innerHTML=`<div class="row" style="margin:0 0 8px"><span class="score">${r.pct}%</span><span class="muted" style="flex:1">${r.pct>=70?"You can really say her talk now!":"Do it again tomorrow: every time it gets smoother."} The paragraphs above now show green (said) and pink (missed) words.</span></div>
       <div class="tries">${st.talk.tries.map((t,i)=>`<span class="${t>=70?"good":""}">Try ${i+1}: ${t}%</span>`).join("")}</div>`;
@@ -1274,7 +1274,7 @@ VIEW.quiz=v=>{
   v.quiz.map((q,i)=>{const a=S.ans[v.id+"q"+i];return`<div class="card"><p class="q">${i+1}. ${esc(q[0])}</p><div class="opts">${q[1].map((o,j)=>`<button class="opt${a!==undefined?(j===q[2]?" right":j===a?" wrong":""):""}" data-q="${i}" data-j="${j}" ${a!==undefined?"disabled":""}><b>${"abcd"[j]}</b>${esc(o)}</button>`).join("")}</div>${a!==undefined?`<div class="why">${esc(q[3])}</div>`:""}</div>`}).join("")+
   `<div class="row"><span></span><button class="btn ghost" id="reQ">Try the questions again</button></div>`};
 AFTER.quiz=v=>{
-  document.querySelectorAll(".opt[data-q]").forEach(b=>b.onclick=()=>{const i=+b.dataset.q,j=+b.dataset.j;S.ans[v.id+"q"+i]=j;ev("quiz");if(j===v.quiz[i][2])petal(1,b);
+  document.querySelectorAll(".opt[data-q]").forEach(b=>b.onclick=()=>{const i=+b.dataset.q,j=+b.dataset.j;S.ans[v.id+"q"+i]=j;ev("quiz");window.BloomLog&&BloomLog("quiz",j===v.quiz[i][2]?100:0);if(j===v.quiz[i][2])petal(1,b);
     if(v.quiz.every((_,k)=>S.ans[v.id+"q"+k]!==undefined))mark(v,"quiz",2,b);save();render()});
   $("reQ").onclick=()=>{v.quiz.forEach((_,k)=>delete S.ans[v.id+"q"+k]);save();render()};
   if(v.test&&S.arch==null){let k=0;const cnt=[0,0,0,0];
@@ -1315,7 +1315,7 @@ Her answer (maybe from speech-to-text: ignore missing punctuation and capitals, 
 """${s}"""
 Find every grammar, vocabulary, word-choice and word-order mistake, and anything that sounds translated from Arabic. Be honest: never praise a wrong sentence.
 JSON only: {"score":0-10,"good":"one honest simple sentence about what she did well","mistakes":[{"wrong":"exact part","right":"correct version","why":"short simple reason, name the rule"}],"corrected":"her whole answer corrected, same ideas","better":"a more natural version at B1 level, max 60 words","chunks":["2-4 useful phrases from the better version"],"think":"one simple tip for thinking in English, based on her mistakes"}`;
-    try{const r=await ask(prompt,"default",()=>ltReview(s));addNotes(r.mistakes,(v.lab||"Lesson "+v.n)+" · Speak");
+    try{const r=await ask(prompt,"default",()=>ltReview(s));addNotes(r.mistakes,(v.lab||"Lesson "+v.n)+" · Speak");window.BloomLog&&BloomLog("speak",(Number(r.score)||0)*10);
       fb.innerHTML=`<div class="fb ${(r.mistakes||[]).length?"":"good"}"><b>${Number(r.score)||0}/10</b><p style="margin:4px 0">${esc(r.good)}</p>
        ${(r.mistakes||[]).map(m=>`<div class="mist"><s>${esc(m.wrong)}</s> → <ins>${esc(m.right)}</ins><div class="muted">${esc(m.why)}</div></div>`).join("")}
        ${(r.mistakes||[]).length?`<p style="margin:12px 0 0"><b>Your answer, corrected:</b></p><p style="margin:0">${esc(r.corrected)}</p>`:""}
@@ -1407,7 +1407,9 @@ function mirror(tab){
       $("mOk").onclick=()=>{const a=norm($("mi").value).join(" "),b=norm(m.r).join(" ");const good=a===b||(a.length>3&&b.includes(a))||(b.length>3&&a.includes(b));if(good)ok++;
         $("mr").innerHTML=good?`<div class="fb good">Correct!</div>`:`<div class="fb">The right version: <b>${esc(m.r)}</b></div>`;next()}};r()};
 }
+window.__B={get S(){return S},save:(...a)=>save(...a),hookSave:f=>{const o=save;save=function(){o.apply(this,arguments);f()}},panel,say,esc,toast,speak,SPK,petal,micBtn,bindMic,norm,diffWords,ask,aiErr,V,STEPS,today,$};
 }
 </script>
+<script src="learn.js"></script>
 </body>
 </html>

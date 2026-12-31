@@ -316,7 +316,7 @@ window.BloomLT={check:ltCheck};
 
 /* ---------- progress: keep it, back it up, bring it back ---------- */
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-const SECRET=/^(bloom-gemini-key|bloom-pass)$/;
+const SECRET=/^(bloom-gemini-key|bloom-pass|bloom-gh-token)$/;
 function backupNow(){const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^bloom/.test(k)&&!SECRET.test(k))data[k]=localStorage.getItem(k)}
   const blob=new Blob([JSON.stringify({bloomBackup:1,at:new Date().toISOString(),data})],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="bloom-progress-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();
