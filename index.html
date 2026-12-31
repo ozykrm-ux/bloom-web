@@ -982,7 +982,7 @@ function genLesson(v){if(ready(v))return Promise.resolve();if(GEN[v.id]&&GEN[v.i
     const L=LAND[v.land],n=v.raw.length,total=n+1;let done=st.parts.filter(Boolean).length;st.p=Math.max(.04,done/total);tick();
     const one=async k=>{if(st.parts[k])return;
       const r=await askRetry(`You are cleaning part ${k+1} of ${n} of a YouTube video transcript so an English learner can study it.
-Video title: "${v.t}". Speaker: ${L.speaker}.
+Video title: "${v.t}". Speaker: ${v.speaker||L.speaker}.
 ${v.sub?"These are the creator's own subtitles, so keep the wording.":"These are automatic captions: no punctuation, and some words and names are misheard."}
 Rewrite this part as clean, natural English:
 - Add correct punctuation, capital letters and apostrophes.
@@ -1001,9 +1001,9 @@ ${v.raw[k]}`,"default");
     await Promise.all([worker(),worker(),worker()]);
     const script=st.parts.flat();
     const text=script.join("\n\n").split(/\s+/).slice(0,12000).join(" ");
-    const p=await askRetry(`You are Valentina, a warm English teacher. Your student is an Egyptian woman at ${LVL()} level who learns English through videos about femininity, elegance and etiquette. Build a full lesson from this video script.
+    const p=await askRetry(`You are Valentina, a warm English teacher. Your student is an Egyptian woman at ${LVL()} level who learns English through YouTube videos${v.land==="mine"?"":" about femininity, elegance and etiquette"}. Build a full lesson from this video script.
 Write everything in simple, clear English (${LVL()}). Use only what the script says. Do not invent facts.
-Video: "${v.t}". Speaker: ${L.speaker}.
+Video: "${v.t}". Speaker: ${v.speaker||L.speaker}.
 Return JSON only, in exactly this shape:
 {"notes":[["Short heading",["point","point"]]],
  "grammar":[["Structure","Explanation with an example sentence from the script"]],
@@ -1048,7 +1048,7 @@ function prepView(v,step){cur=null;const back=()=>land(v.land);
 }
 
 /* ---------- lesson ---------- */
-window.__bloom={lesson:(v,s)=>lesson(v,s),loadLand:k=>loadLand(k),V,LAND,ready:v=>ready(v)};
+window.__bloom={lesson:(v,s)=>lesson(v,s),loadLand:k=>loadLand(k),V,LAND,ready:v=>ready(v),land:k=>land(k),genLesson:v=>genLesson(v),GEN};
 let cur=null,curStep="lesson",pi=0;
 function lesson(v,step,via){fromLand=via||null;if(v.ref){const r=V.find(x=>x.id===v.ref);if(r)return lesson(r,step,v.land)}
   if(!v.notes)return prepView(v,step);
@@ -1329,12 +1329,24 @@ JSON only: {"score":0-10,"good":"one honest simple sentence about what she did w
 
 /* 7 scene (role-play) */
 function chatUI(intro){return say(intro)+`<div class="chat" id="chat"></div><label for="cin" class="muted">Your reply</label><textarea id="cin" style="min-height:80px" placeholder="Type or speak…"></textarea>
-  <div class="row">${micBtn("cMic")}<span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="cEnd">Finish and review me</button><button class="btn" id="cSend">Send</button></span></div><div id="cfb"></div>`}
+  <div class="row">${micBtn("cMic")}<span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="cHelp">Help me reply</button><button class="btn ghost" id="cEnd">Finish and review me</button><button class="btn" id="cSend">Send</button></span></div>
+  <div class="row" style="margin-top:6px"><label class="muted" style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="cTalk" ${localStorage.getItem("bloom-talkmode")==="1"?"checked":""}> 🎧 Talk mode: Valentina speaks her replies, and your voice sends itself</label></div><div id="chelp"></div><div id="cfb"></div>`}
 function runChat({scene,who,open,src,key,onDone}){
   const log=S.ans[key]||[{r:"ai",t:open}];let busy=false;
-  const draw=()=>{$("chat").innerHTML=log.map(m=>`<div class="msg ${m.r}">${esc(m.t)}${m.fix?`<span class="fix"><s>${esc(m.fix.wrong)}</s> → <b>${esc(m.fix.right)}</b> · ${esc(m.fix.why)}</span>`:""}</div>`).join("")};
+  const talk=()=>$("cTalk")&&$("cTalk").checked;
+  const draw=()=>{$("chat").innerHTML=log.map((m,i)=>`<div class="msg ${m.r}"${m.r==="ai"?` data-i="${i}" title="Tap to hear it" style="cursor:pointer"`:""}>${m.r==="ai"?"🔊 ":""}${esc(m.t)}${m.fix?`<span class="fix"><s>${esc(m.fix.wrong)}</s> → <b>${esc(m.fix.right)}</b> · ${esc(m.fix.why)}</span>`:""}</div>`).join("");document.querySelectorAll("#chat .msg.ai[data-i]").forEach(el=>el.onclick=()=>speak(log[+el.dataset.i].t,.95))};
   draw();const ta=$("cin");let base="";
-  bindMic($("cMic"),{onStart:()=>{base=ta.value.trim()},onPartial:t=>{ta.value=(base+" "+t).trim()},onFinal:t=>{base=(base+" "+t).trim();ta.value=base}});
+  $("cTalk").onchange=()=>{localStorage.setItem("bloom-talkmode",$("cTalk").checked?"1":"0");if($("cTalk").checked)toast("Talk mode on: press Speak, talk, then press it again to send.")};
+  bindMic($("cMic"),{onStart:()=>{base=ta.value.trim()},onPartial:t=>{ta.value=(base+" "+t).trim()},onFinal:t=>{base=(base+" "+t).trim();ta.value=base;if(talk()&&base.split(/\s+/).length>=2)setTimeout(()=>$("cSend").click(),300)}});
+  $("cHelp").onclick=async()=>{const h=$("chelp");h.innerHTML=`<div class="fb">Valentina is thinking of ideas…</div>`;$("cHelp").disabled=true;
+    const prompt=`An Egyptian woman learning English (${LVL()}) is in this conversation and doesn't know what to say next. Scene: ${scene}
+${log.map(m=>(m.r==="ai"?who:"Learner")+": "+m.t).join("\n")}
+Give 3 different short replies she could say next, in natural, simple English (max 20 words each), each in her voice, answering the last line.
+JSON only: {"ideas":["","",""]}`;
+    try{const r=await ask(prompt,"quick");h.innerHTML=`<p class="muted" style="margin:8px 0 4px">Tap one, then make it yours:</p>`+(r.ideas||[]).map((x,i)=>`<button class="pill" data-k="${i}" style="cursor:pointer;margin:3px">${esc(x)}</button>`).join("");
+      h.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{ta.value=r.ideas[+b.dataset.k];base=ta.value;ta.focus();speak(ta.value,.95)})}
+    catch(e){h.innerHTML=`<div class="fb">${esc(aiErr(e))}</div>`}
+    $("cHelp").disabled=false};
   ta.oninput=()=>{base=ta.value};
   const transcript=()=>log.map(m=>(m.r==="ai"?who:"Learner")+": "+m.t).join("\n");
   $("cSend").onclick=async()=>{const t=ta.value.trim();if(!t||busy)return;busy=true;log.push({r:"me",t});ev("chat");ta.value="";base="";draw();$("cSend").disabled=true;
@@ -1344,7 +1356,7 @@ Check only her LAST message. If it has a real mistake (grammar, wrong word, Arab
 Conversation:
 ${transcript()}
 JSON only: {"reply":"your line","fix":null or {"wrong":"exact part","right":"correction","why":"short simple reason"}}`;
-    try{const r=await ask(prompt,"quick",async()=>{const q=await ltReview(t);return {reply:FREE_Q[Math.floor(Math.random()*FREE_Q.length)],fix:q.mistakes[0]||null}});if(r.fix&&r.fix.wrong){log[log.length-1].fix=r.fix;addNotes([r.fix],src)}log.push({r:"ai",t:String(r.reply||"")});S.ans[key]=log.slice(-30);save();draw();if($("chat"))speak(String(r.reply||""),.92);
+    try{const r=await ask(prompt,"quick",async()=>{const q=await ltReview(t);return {reply:FREE_Q[Math.floor(Math.random()*FREE_Q.length)],fix:q.mistakes[0]||null}});if(r.fix&&r.fix.wrong){log[log.length-1].fix=r.fix;addNotes([r.fix],src)}log.push({r:"ai",t:String(r.reply||"")});S.ans[key]=log.slice(-30);save();draw();$("chelp").innerHTML="";if(talk())speak(String(r.reply||""),.95);if($("chat"))speak(String(r.reply||""),.92);
       if(log.filter(m=>m.r==="me").length===3)onDone&&onDone()}
     catch(e){log.pop();ta.value=t;base=t;draw();toast(aiErr(e))}
     busy=false;$("cSend").disabled=false;$("chat").lastElementChild?.scrollIntoView({block:"nearest"})};
@@ -1370,8 +1382,10 @@ AFTER.scene=v=>runChat({scene:v.scene.scene,who:v.scene.who,open:v.scene.open,sr
 const TOPICS=["My day","My dream life","A woman I admire","My style","A trip I dream of","My self-care routine","How I want to walk into a room"];
 function salon(topic){
   if(!topic){panel("Berry Café",say("No lesson here, darling. Just tea and talk. Pick a topic and we chat in English. I'll fix your mistakes softly.")+
-    `<div>${TOPICS.map((t,i)=>`<button class="vid" data-i="${i}"><span class="n">☕</span><span style="flex:1"><b>${esc(t)}</b></span></button>`).join("")}</div>`,null);
-    document.querySelectorAll(".vid[data-i]").forEach(b=>b.onclick=()=>salon(TOPICS[+b.dataset.i]));return}
+    `<div class="card"><label for="ownT" class="muted">Or talk about anything you like:</label><div class="row" style="margin:6px 0 0"><input id="ownT" placeholder="e.g. my job interview next week" style="flex:1;padding:10px 14px;border-radius:12px;border:2px solid #eadcf0;font:15px Nunito"><button class="btn" id="ownGo">Start</button></div></div>
+    <div>${TOPICS.map((t,i)=>`<button class="vid" data-i="${i}"><span class="n">☕</span><span style="flex:1"><b>${esc(t)}</b></span></button>`).join("")}</div>`,null);
+    document.querySelectorAll(".vid[data-i]").forEach(b=>b.onclick=()=>salon(TOPICS[+b.dataset.i]));
+    $("ownGo").onclick=()=>{const t=$("ownT").value.trim();if(t.length<3){toast("Write a topic first.");return}salon(t.slice(0,80))};$("ownT").onkeydown=e=>{if(e.key==="Enter")$("ownGo").click()};return}
   panel("Berry Café · "+topic,chatUI("Talk freely. Every reply gets a little correction, and at the end I review the whole chat."),()=>salon());
   runChat({scene:`Tea time in a pink salon. Valentina, a glamorous, warm, curious diva, chats with her friend about: ${topic}. Ask about feelings and details; share a little about yourself too.`,who:"Valentina",open:`Tea is ready, darling! So… ${topic.toLowerCase()}. Tell me everything.`,src:"Tea Salon",key:"salon_"+topic,onDone:r=>{if(r===true)salon(topic)}});
 }

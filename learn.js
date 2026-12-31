@@ -355,10 +355,64 @@ async function path(tab){const me=S.level&&S.level.lvl;if(typeof tab!=="string")
   if($("ptAgain"))$("ptAgain").onclick=placement;if($("ptStart"))$("ptStart").onclick=placement}
 window.BloomPath={open:path,test:placement};
 
+
+/* ---------- My videos: any YouTube link becomes a lesson ---------- */
+const MYK="bloom-gen-_myvids",BL=window.__bloom||{};
+const myList=()=>{try{return JSON.parse(LS.get(MYK)||"[]")}catch(e){return[]}};
+function ytId(u){u=String(u||"").trim();const m=u.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/)||u.match(/^([A-Za-z0-9_-]{11})$/);return m?m[1]:null}
+function mineLand(){if(!BL.LAND)return null;const items=myList();
+  const L=BL.LAND.mine=BL.LAND.mine||{title:"My Videos",pre:"Mine",by:"",speaker:"the speaker in the video",
+    hi:"Your own videos. Paste any YouTube link above, and I watch it and turn it into a full lesson with all 7 stations."};
+  const old={};(L.list||[]).forEach(v=>old[v.id]=v);
+  L.list=items.map((x,i)=>{const v=old[x.id]||Object.assign({},x,{land:"mine",lab:"Mine "+(i+1),n:i+1});try{const c=JSON.parse(LS.get("bloom-gen-"+x.id)||"null");if(c)Object.assign(v,c)}catch(e){}return v});
+  items.forEach(x=>{if(x.level)(window.BLOOM_LEVELS=window.BLOOM_LEVELS||{})[x.id]=[x.level,9]});
+  return L}
+mineLand();
+const words=s=>String(s).split(/\s+/).filter(Boolean);
+async function addVideo(url,say1){const id=ytId(url);if(!id)throw new Error("That doesn't look like a YouTube link.");
+  if(myList().some(x=>x.yt===id))throw new Error("This video is already in My Videos.");
+  if(!(window.BloomAI&&BloomAI.hasKey())){await BloomAI.setup();if(!BloomAI.hasKey())throw new Error("Turn on Valentina's AI first (free Google key), then try again.")}
+  let title="My video",author="";
+  try{const r=await fetch("https://www.youtube.com/oembed?url="+encodeURIComponent("https://www.youtube.com/watch?v="+id)+"&format=json");if(r.ok){const j=await r.json();title=j.title||title;author=j.author_name||""}}catch(e){}
+  const vurl="https://www.youtube.com/watch?v="+id,SEG=600,parts=[];let level="";
+  for(let k=0;k<9;k++){say1(`Watching the video… ${k*10}–${k*10+10} min`);
+    const prompt=`Transcribe all the speech in ${k?"this part of ":""}the video, word for word, in English. Add correct punctuation and start a new paragraph when the topic changes. No timestamps, no speaker names, no notes or comments.
+If the speech is not in English, reply only: [NOT ENGLISH]
+If nobody speaks in this part, or the video has already ended, reply only: [END]
+${k===0?"After the transcript, on a new last line, write LEVEL: and the CEFR level (A2, B1, B2 or C1) a learner needs to follow this speech.":""}`;
+    let r;try{r=await BloomAI.video(vurl,prompt,{start:k*SEG,end:(k+1)*SEG,max:16384,onWait:()=>say1("Google is busy. Waiting a moment…")})}
+    catch(e){if(k>0)break;
+      if(e&&e.code==="bad_key")throw new Error("Google says the AI key isn't valid. Press the button again to add a new one.");
+      if(e&&e.code==="rate_limited")throw new Error("Google's free limit is used up for now. Try again in a few minutes.");
+      throw new Error("Google couldn't watch this video. It must be public and not age-restricted. "+(e&&e.message?"("+String(e.message).slice(0,120)+")":""))}
+    let t=r.text.trim();
+    if(/^\[NOT ENGLISH\]/.test(t))throw new Error("This video isn't in English.");
+    if(/^\[END\]/.test(t)||(k>0&&words(t).length<25))break;
+    const lv=t.match(/\n\s*LEVEL:\s*(A1|A2|B1|B2|C1)\s*$/i);if(lv){level=lv[1].toUpperCase();t=t.slice(0,lv.index).trim()}
+    t=t.replace(/\[END\]\s*$/,"").trim();parts.push(t);
+    if(/\[END\]/.test(r.text)||words(t).length<200&&k===0&&r.finish!=="MAX_TOKENS")break}
+  const all=words(parts.join("\n\n"));if(all.length<60)throw new Error("I couldn't hear enough speech in this video to make a lesson.");
+  const raw=[];for(let i=0;i<all.length;i+=650)raw.push(all.slice(i,i+650).join(" "));
+  const item={id:"m_"+id,yt:id,t:title,by:author||"the speaker",speaker:author?author+", the creator of this video":"the speaker in the video",sub:true,raw,level:level||"",added:now()};
+  const list=myList();list.push(item);LS.set(MYK,JSON.stringify(list));save();
+  return item}
+async function myVideos(){mineLand();await BL.land("mine");if(!$("pbody")||$("myAdd"))return;
+  const box=document.createElement("div");box.className="card lilac";box.innerHTML=`<h4 style="margin:0 0 6px">＋ Add a YouTube video</h4>
+   <div class="row" style="margin:0;gap:8px"><input id="myUrl" placeholder="Paste a YouTube link…" style="flex:1;padding:10px 14px;border-radius:12px;border:2px solid #eadcf0;font:15px Nunito"><button class="btn" id="myAdd">Make a lesson</button></div>
+   <p class="muted" id="myMsg" style="margin:6px 0 0">Any public video in English. Valentina watches it with your free Google key, writes the full script, then builds the 7 stations. Up to 90 minutes.</p>`;
+  $("pbody").insertBefore(box,$("pbody").firstChild);
+  const go=async()=>{const u=$("myUrl").value;$("myAdd").disabled=true;
+    try{const it=await addVideo(u,t=>{if($("myMsg"))$("myMsg").textContent=t});mineLand();toast("Script ready: "+it.t);
+      const v=BL.LAND.mine.list.find(x=>x.id===it.id);await myVideos();if(v)BL.lesson(v)}
+    catch(e){if($("myMsg")){$("myMsg").textContent=e.message||String(e);$("myMsg").style.color="#c2185b"}}
+    if($("myAdd"))$("myAdd").disabled=false};
+  $("myAdd").onclick=go;$("myUrl").onkeydown=e=>{if(e.key==="Enter")go()}}
+window.BloomMine={open:myVideos,add:addVideo,ytId};
+
 /* ---------- HUD buttons ---------- */
 function addHud(){const hud=$("hud"),j=$("journalBtn");if(!hud||!j||$("lpBtn"))return;
   const b=document.createElement("button");b.className="orb icon";b.id="lpBtn";b.setAttribute("aria-label","My learning profile and today's review");b.title="My learning profile · today's review";
-  b.innerHTML=`🌱<span class="lpn hide" id="lpDue"></span>`;b.onclick=profile;hud.insertBefore(b,j);const c=document.createElement("button");c.className="orb icon";c.id="ptBtn";c.setAttribute("aria-label","My path and level");c.title="My path · level";c.innerHTML=`🧭`;c.onclick=()=>path();hud.insertBefore(c,b)}
+  b.innerHTML=`🌱<span class="lpn hide" id="lpDue"></span>`;b.onclick=profile;hud.insertBefore(b,j);const c=document.createElement("button");c.className="orb icon";c.id="ptBtn";c.setAttribute("aria-label","My path and level");c.title="My path · level";c.innerHTML=`🧭`;c.onclick=()=>path();hud.insertBefore(c,b);const m=document.createElement("button");m.className="orb icon";m.id="myBtn";m.setAttribute("aria-label","My videos: turn a YouTube video into a lesson");m.title="My videos · YouTube → lesson";m.innerHTML=`🎬`;m.onclick=()=>myVideos();hud.insertBefore(m,c)}
 let hudT=null;function refreshHudSoon(){clearTimeout(hudT);hudT=setTimeout(refreshHud,300)}
 function refreshHud(){const d=$("lpDue");if(!d)return;const n=dueCount();d.textContent=n>99?"99+":n;d.classList.toggle("hide",!n);
   const b=$("lpBtn");if(b)b.style.outline=LS.get(TK)?"":"2px dashed rgba(216,72,122,.55)"}
